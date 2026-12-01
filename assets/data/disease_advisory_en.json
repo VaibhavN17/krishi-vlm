@@ -1,0 +1,164 @@
+{
+  "Healthy": {
+    "display_name": "Healthy Leaf",
+    "pathogen": "None",
+    "pathogen_type": "None",
+    "severity_level": "None",
+    "summary": "The sugarcane leaf looks vigorous and free of major fungal or viral symptoms. Maintain balanced nutrition and clean ratoon (khodwa) management per MPKV Rahuri & VSI Pune guidelines.",
+    "keywords": [
+      "Uniform deep green leaf blade",
+      "No reddish midrib or necrotic streaks",
+      "Clean leaf underside without rust powder",
+      "No pale-green mosaic mottling"
+    ],
+    "confirmation_check": "Inspect both leaf surfaces, midribs (leaves 3–6), and lower stalk nodes in daylight to rule out hidden rust pustules, midrib yellowing, or borer entry holes.",
+    "immediate_actions": [
+      "Continue scheduled irrigation and keep field drainage channels clear.",
+      "Keep bunds free of grass weed hosts (Johnson grass, wild sorghum) that harbor aphids and viruses.",
+      "For ratoon (khodwa) crops, practice stubble shaving, trash mulching, and drench Trichoderma viride near root zones."
+    ],
+    "bio_agents": [],
+    "chemical_control": [],
+    "antibiotics_note": "Warning: Do NOT spray agricultural antibiotics. Antibiotics do NOT cure fungal or viral sugarcane diseases and add unnecessary cost.",
+    "prevention": [
+      "Prefer MPKV Rahuri & VSI Pune recommended varieties such as Co 86032 (Phule 86032) and CoM 0265 (Phule 265); replace susceptible CoC 671 in Red Rot-prone belts.",
+      "Treat planting setts in 50–52°C hot water or aerated steam for 2 hours in foundation seed nurseries.",
+      "Follow crop rotation with paddy (rice) or green manure/pulses after 1–2 ratoon cycles.",
+      "Maintain balanced NPK + micronutrients and avoid excessive late nitrogen."
+    ]
+  },
+  "Mosaic": {
+    "display_name": "Sugarcane Mosaic",
+    "pathogen": "Sugarcane mosaic virus (SCMV) / Sorghum mosaic virus (SrMV)",
+    "pathogen_type": "Virus",
+    "severity_level": "Moderate to High",
+    "summary": "Systemic viral disease spread by infected seed setts and aphids. Causes pale-green mottling on young leaves and lowers cane weight and sugar recovery.",
+    "keywords": [
+      "Contrasting light-green and dark-green mottling",
+      "Irregular chlorotic streaks parallel to veins",
+      "Stunted shoots with narrower young leaves",
+      "Symptoms clearest on young whorl leaves"
+    ],
+    "confirmation_check": "Hold the youngest unfurled whorl leaves against sunlight: Mosaic shows sharp islands of pale yellow-green inside dark green tissue rather than uniform yellowing.",
+    "immediate_actions": [
+      "Rogue out (uproot and destroy) infected clumps early, especially in seed plots.",
+      "Never take seed setts from Mosaic-infected plant or ratoon (khodwa) crops.",
+      "Sterilize cutting knives between rows using 10% bleach solution or 70% alcohol.",
+      "Clear alternate grass hosts (maize, sorghum, Johnson grass) on field bunds."
+    ],
+    "bio_agents": [],
+    "chemical_control": [
+      "No chemical virucide cures a virus-infected sugarcane clump.",
+      "Control aphid vectors (Rhopalosiphum maidis, Melanaphis sacchari) with Imidacloprid 17.8% SL (0.5 mL/L) or Thiamethoxam 25% WG (0.3 g/L) to prevent field spread."
+    ],
+    "antibiotics_note": "Warning: Antibiotics (streptomycin, tetracycline, etc.) do NOT cure Sugarcane Mosaic. Never apply antibiotics for viral diseases.",
+    "prevention": [
+      "Grow MPKV Rahuri / VSI Pune tolerant varieties like Co 86032 and CoM 0265; avoid planting virus-prone seed lots.",
+      "Use meristem tissue-culture plantlets or clean three-tier nursery seed treated at 50–52°C.",
+      "Avoid keeping ratoon (khodwa) if mosaic incidence exceeds 10–15%.",
+      "Rotate heavily affected blocks with rice or legume crops."
+    ]
+  },
+  "RedRot": {
+    "display_name": "Red Rot",
+    "pathogen": "Colletotrichum falcatum (Glomerella tucumanensis)",
+    "pathogen_type": "Fungus",
+    "severity_level": "Critical (Severe)",
+    "summary": "Severe fungal disease ('cancer of sugarcane') causing drying of top leaves, hollow stalks, and fermented juice. Highly destructive in susceptible varieties such as CoC 671.",
+    "keywords": [
+      "Reddish lesions along upper leaf midrib",
+      "Withering and yellowing of 3rd and 4th leaves",
+      "Shrunken dark rind on drying canes",
+      "White cross-bands inside dull red pith"
+    ],
+    "confirmation_check": "Split an affected cane stalk lengthwise with a clean knife: Red Rot shows dull red internal pith interrupted by distinct horizontal white cross-bands and a sour alcoholic smell.",
+    "immediate_actions": [
+      "Rogue and burn or deeply bury all infected clumps with roots immediately.",
+      "Stop irrigation water from flowing out of affected plots; open drainage channels immediately.",
+      "Sterilize cane knives with 10% bleach, 70% alcohol, or flame between clumps.",
+      "Do NOT keep a ratoon (khodwa) crop in a Red Rot-infected field."
+    ],
+    "bio_agents": [
+      "Trichoderma viride (sett dip @ 10 g/L water or soil application @ 2.5 kg/ha mixed with FYM/compost per MPKV/VSI practice)",
+      "Pseudomonas fluorescens (sett treatment @ 10 g/L and root-zone drenching)"
+    ],
+    "chemical_control": [
+      "Standing rotted stalks cannot be cured by foliar sprays; focus on roguing and sett protection.",
+      "Pre-plant sett dip: Azoxystrobin + Difenoconazole (1 mL/L) or Carbendazim 50% WP (2 g/L) / Propiconazole 25% EC (1 mL/L) for 15–20 minutes."
+    ],
+    "antibiotics_note": "Warning: Antibiotics do NOT cure Red Rot. Red Rot is caused by the fungus Colletotrichum falcatum, not bacteria—antibiotic sprays fail completely.",
+    "prevention": [
+      "Replace highly susceptible CoC 671 with MPKV Rahuri & VSI Pune Red Rot-tolerant/resistant varieties such as Co 86032 and CoM 0265.",
+      "Treat seed setts with 50–52°C aerated steam / hot water for 2 hours followed by Trichoderma viride or fungicide dip.",
+      "Rotate infected fields with flooded rice (paddy) for 1–2 seasons to break soil inoculum.",
+      "Use only certified disease-free seed cane from VSI/MPKV-approved nurseries."
+    ]
+  },
+  "Rust": {
+    "display_name": "Sugarcane Rust",
+    "pathogen": "Puccinia melanocephala (Brown Rust) / Puccinia kuehnii (Orange Rust)",
+    "pathogen_type": "Fungus",
+    "severity_level": "Moderate",
+    "summary": "Foliar fungal disease common in cool-humid or monsoon weather, forming powdery pustules on leaf undersides that scorch foliage and reduce cane girth.",
+    "keywords": [
+      "Chlorotic flecks turning rusty brown or orange",
+      "Elongated raised pustules on leaf underside",
+      "Premature drying of leaf tips and margins",
+      "Powdery spore dust rubbed off on fingers"
+    ],
+    "confirmation_check": "Rub the underside of a spotted leaf with white paper or a finger: Sugarcane Rust leaves a visible rusty-brown or bright-orange powdery smear of spores.",
+    "immediate_actions": [
+      "Improve air circulation and field drainage; avoid water stagnation.",
+      "Avoid excessive nitrogen top-dressing during humid periods.",
+      "Do not walk from rusted plots into young healthy nurseries when leaves are wet with dew.",
+      "Remove severely dried lower leaves in small nursery plots and sanitize tools."
+    ],
+    "bio_agents": [
+      "Pseudomonas fluorescens (foliar spray @ 5 g/L at initial fleck stage to suppress pustule spread)",
+      "Trichoderma viride (soil enrichment @ 2.5 kg/ha with compost to support crop vigor)"
+    ],
+    "chemical_control": [
+      "At early pustule appearance, spray Azoxystrobin + Difenoconazole (1 mL/L water) or Propiconazole 25% EC (1 mL/L) or Mancozeb 75% WP (2.5 g/L).",
+      "If humid weather persists, repeat once after 14–15 days with a different mode of action."
+    ],
+    "antibiotics_note": "Warning: Antibiotics do NOT cure Sugarcane Rust. Rust is a Puccinia fungus and antibiotics have zero effect on fungal spores.",
+    "prevention": [
+      "Plant rust-tolerant varieties recommended by MPKV Rahuri & VSI Pune such as CoM 0265 and Co 86032.",
+      "Use 50–52°C hot-water treated clean seed setts for new planting.",
+      "Manage ratoon (khodwa) trash properly and balance potash/silicon nutrition.",
+      "Rotate severely affected fields with paddy (rice) or pulses."
+    ]
+  },
+  "Yellow": {
+    "display_name": "Yellow Leaf Disease",
+    "pathogen": "Sugarcane yellow leaf virus (SCYLV, Polerovirus)",
+    "pathogen_type": "Virus",
+    "severity_level": "High",
+    "summary": "Phloem-limited viral disease transmitted by sugarcane aphids and infected setts, causing intense midrib yellowing and heavy yield loss in ratoon (khodwa) crops.",
+    "keywords": [
+      "Bright canary-yellow lower leaf midrib",
+      "Yellowing begins on abaxial midrib surface",
+      "Leaf tip necrosis spreading inward",
+      "Pinkish-red tint on older yellow midribs"
+    ],
+    "confirmation_check": "Check leaves 3 to 6 from the top whorl on the underside: the midrib turns intense canary-yellow while the leaf blade remains green (unlike uniform nitrogen deficiency).",
+    "immediate_actions": [
+      "Rogue infected clumps in seed nurseries and never cut planting setts from affected fields.",
+      "Correct waterlogging and maintain good drainage to reduce root stress.",
+      "Sterilize cutting knives with 10% bleach or 70% alcohol during sett cutting.",
+      "Avoid taking another ratoon (khodwa) crop from heavily infected fields."
+    ],
+    "bio_agents": [],
+    "chemical_control": [
+      "No chemical spray cures SCYLV inside an infected cane.",
+      "Manage the sugarcane aphid vector (Melanaphis sacchari) with Imidacloprid 17.8% SL (0.5 mL/L) or Thiamethoxam 25% WG (0.3 g/L) when colonies build up on leaf undersides."
+    ],
+    "antibiotics_note": "Warning: Antibiotics do NOT cure Yellow Leaf Disease. It is caused by Sugarcane yellow leaf virus (SCYLV); antibiotics are ineffective against viruses.",
+    "prevention": [
+      "Use virus-indexed tissue-culture seed or MPKV Rahuri / VSI Pune clean-seed nursery material (e.g., Co 86032, CoM 0265).",
+      "Apply 50–52°C hot-water / aerated steam sett treatment in seed nurseries.",
+      "Rotate severely affected sugarcane blocks with flooded rice or legumes.",
+      "Preserve ladybird beetles and monitor early aphid colonies."
+    ]
+  }
+}

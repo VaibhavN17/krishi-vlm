@@ -1,0 +1,164 @@
+{
+  "Healthy": {
+    "display_name": "Healthy Leaf",
+    "pathogen": "None",
+    "pathogen_type": "None",
+    "severity_level": "None",
+    "summary": "The sugarcane leaf appears vigorous and free from major fungal or viral disease symptoms. Continue routine agronomic monitoring and balanced nutrition.",
+    "keywords": [
+      "Uniform deep green lamina",
+      "No necrotic or chlorotic lesions",
+      "Clean leaf midrib without yellowing",
+      "Absence of pustules or mosaic mottling"
+    ],
+    "confirmation_check": "Inspect both upper and lower leaf surfaces, midrib, and lower stalk nodes in bright daylight to confirm absence of hidden rust pustules, midrib yellowing, or borer entry holes.",
+    "immediate_actions": [
+      "Maintain normal irrigation and field drainage schedule.",
+      "Keep field bunds free from weed hosts such as Johnson grass and wild sorghum.",
+      "Inspect neighbouring clumps weekly, especially after warm humid spells."
+    ],
+    "bio_agents": [],
+    "chemical_control": [],
+    "antibiotics_note": "Do NOT apply agricultural antibiotics. Antibiotics do NOT cure fungal or viral sugarcane diseases, and unnecessary spraying wastes input cost and promotes resistance.",
+    "prevention": [
+      "Plant certified disease-free setts from an inspected seed nursery.",
+      "Use 50–52°C hot-water or aerated steam sett treatment before planting new crops.",
+      "Practice crop rotation with rice, pulses, or green manure crops every 2–3 cycles.",
+      "Follow balanced NPK and micronutrient fertilization to keep cane vigor high."
+    ]
+  },
+  "Mosaic": {
+    "display_name": "Sugarcane Mosaic",
+    "pathogen": "Sugarcane mosaic virus (SCMV) / Sorghum mosaic virus (SrMV)",
+    "pathogen_type": "Virus",
+    "severity_level": "Moderate to High",
+    "summary": "A systemic viral disease causing irregular light-green to yellow mottling on young leaves, stunting cane growth and lowering sucrose recovery in susceptible varieties.",
+    "keywords": [
+      "Light-green and dark-green leaf mottling",
+      "Irregular chlorotic streaks parallel to veins",
+      "Stunted shoot growth and narrower leaves",
+      "Symptoms sharpest on young whorl leaves"
+    ],
+    "confirmation_check": "Hold the youngest unfurled whorl leaves against sunlight: true mosaic shows sharp contrasting islands of pale-green/yellow against normal green tissue rather than uniform nutrient chlorosis.",
+    "immediate_actions": [
+      "Rogue out (uproot and destroy) severely infected clumps immediately, especially in seed nurseries.",
+      "Never select setts from mosaic-infected fields for planting.",
+      "Sterilize cutting knives between rows using 10% household bleach solution or 70% alcohol.",
+      "Remove alternate grass weed hosts (sorghum, maize, Johnson grass) near field borders."
+    ],
+    "bio_agents": [],
+    "chemical_control": [
+      "No chemical spray cures an already-infected viral plant.",
+      "Control aphid vectors (Rhopalosiphum maidis, Melanaphis sacchari) to halt field spread using Imidacloprid 17.8% SL (0.5 mL/L) or Thiamethoxam 25% WG (0.3 g/L) per local label recommendations."
+    ],
+    "antibiotics_note": "Warning: Antibiotics (such as streptomycin or tetracycline) do NOT cure viral diseases like Sugarcane Mosaic. Do not spray antibiotics on mosaic-affected cane.",
+    "prevention": [
+      "Cultivate mosaic-resistant or tolerant sugarcane varieties recommended for your zone.",
+      "Use virus-free tissue-culture plantlets or meristem-derived foundation seed.",
+      "Apply 50–52°C hot-water sett treatment in nursery management and monitor early aphid build-up.",
+      "Rotate heavily infected fields with rice or legume crops to break vector-host continuity."
+    ]
+  },
+  "RedRot": {
+    "display_name": "Red Rot",
+    "pathogen": "Colletotrichum falcatum (Glomerella tucumanensis)",
+    "pathogen_type": "Fungus",
+    "severity_level": "Critical (Severe)",
+    "summary": "The most destructive fungal disease of sugarcane ('cancer of sugarcane'). Infects stalks and midribs, causing cane drying, hollowing, and severe juice spoilage.",
+    "keywords": [
+      "Reddish lesions along upper leaf midrib",
+      "Drooping and yellowing of third/fourth leaves",
+      "Shrunken, dried stalks with dark rind",
+      "White cross-bands inside reddened pith"
+    ],
+    "confirmation_check": "Split an affected stalk lengthwise with a clean knife: Red Rot is confirmed by dull red internal pith interrupted by characteristic horizontal white cross-bands and a distinct sour, alcoholic odor.",
+    "immediate_actions": [
+      "Rogue and burn or deeply bury all infected clumps along with roots immediately.",
+      "Improve field drainage immediately—avoid waterlogging and do not allow irrigation water to flow from infected plots to healthy plots.",
+      "Sterilize harvesting knives and implements thoroughly with 10% bleach or flame/70% ethanol before touching healthy canes.",
+      "Do NOT ratoon a Red Rot-affected field."
+    ],
+    "bio_agents": [
+      "Trichoderma viride (sett treatment @ 10 g/L water or soil application @ 2.5–5 kg/ha mixed with FYM)",
+      "Pseudomonas fluorescens (sett dip @ 10 g/L and soil drenching near root zone)"
+    ],
+    "chemical_control": [
+      "No curative spray saves badly rotted standing stalks; focus on protecting healthy setts and adjacent clumps.",
+      "Sett treatment before planting: Azoxystrobin + Difenoconazole (1 mL/L) or Carbendazim 50% WP (2 g/L) / Propiconazole 25% EC (1 mL/L) dip for 15–20 minutes."
+    ],
+    "antibiotics_note": "Warning: Antibiotics do NOT cure Red Rot. Red Rot is caused by the fungus Colletotrichum falcatum, not bacteria—antibiotic sprays are completely ineffective.",
+    "prevention": [
+      "Replace susceptible varieties with locally recommended Red Rot-resistant varieties.",
+      "Treat seed setts with 50–52°C hot water (or aerated steam) for 2 hours, followed by Trichoderma viride or registered fungicide dip.",
+      "Rotate infected fields with paddy (rice) for at least 1–2 seasons to eliminate soil-borne inoculum.",
+      "Source seed canes strictly from certified disease-free nurseries."
+    ]
+  },
+  "Rust": {
+    "display_name": "Sugarcane Rust",
+    "pathogen": "Puccinia melanocephala (Brown Rust) / Puccinia kuehnii (Orange Rust)",
+    "pathogen_type": "Fungus",
+    "severity_level": "Moderate",
+    "summary": "Foliar fungal disease producing numerous elongated pustules on leaves, reducing photosynthetic leaf area and slowing cane elongation during cool-to-warm humid weather.",
+    "keywords": [
+      "Small chlorotic flecks turning rusty brown or orange",
+      "Raised powdery pustules on leaf underside",
+      "Premature leaf tip drying and scorching",
+      "Dusty spore release when leaves are touched"
+    ],
+    "confirmation_check": "Rub the underside of an affected leaf lightly with a white tissue or finger: Sugarcane Rust releases a visible rusty-brown or bright-orange powdery mass of urediniospores.",
+    "immediate_actions": [
+      "Remove and destroy heavily rusted lower leaves in small/nursery plots to reduce spore load.",
+      "Ensure good field drainage and avoid excessive nitrogen top-dressing that promotes lush susceptible foliage.",
+      "Avoid moving through wet rusted fields into healthy plots to prevent mechanical spore spread.",
+      "Sanitize pruning/sampling tools after inspecting severely infected blocks."
+    ],
+    "bio_agents": [
+      "Trichoderma viride (foliar/soil support to strengthen plant defense and suppress secondary pathogens)",
+      "Pseudomonas fluorescens (foliar spray @ 5 g/L at early fleck stage to reduce pustule severity)"
+    ],
+    "chemical_control": [
+      "Spray Azoxystrobin + Difenoconazole (1 mL/L water) or Propiconazole 25% EC (1 mL/L) or Mancozeb 75% WP (2.5 g/L) at first appearance of pustules.",
+      "Repeat spray after 14–15 days only if humid weather favors continued spread, rotating fungicide modes of action."
+    ],
+    "antibiotics_note": "Warning: Antibiotics do NOT cure Sugarcane Rust. Rust is caused by Puccinia fungi, and antibiotics have zero activity against fungal spores or mycelium.",
+    "prevention": [
+      "Grow rust-resistant sugarcane cultivars suited to local seasonal humidity.",
+      "Use clean seed setts treated with 50–52°C hot water before planting.",
+      "Maintain balanced potassium and silicon nutrition and avoid late excessive nitrogen.",
+      "Practice crop rotation with rice or pulses in fields with recurring severe epidemics."
+    ]
+  },
+  "Yellow": {
+    "display_name": "Yellow Leaf Disease",
+    "pathogen": "Sugarcane yellow leaf virus (SCYLV, Polerovirus)",
+    "pathogen_type": "Virus",
+    "severity_level": "High",
+    "summary": "A phloem-limited viral disease transmitted by aphids and infected setts, causing intense midrib yellowing, sucrose accumulation in leaves, and significant yield decline in ratoons.",
+    "keywords": [
+      "Intense canary-yellowing of leaf midrib",
+      "Yellowing starts on lower midrib surface",
+      "Gradual necrosis progressing from leaf tip",
+      "Reddish-pink tint on older yellow midribs"
+    ],
+    "confirmation_check": "Examine leaves 3 to 6 from the top: check the underside (abaxial) of the midrib for bright canary-yellow discoloration while the leaf blade initially stays green, distinguishing it from uniform nitrogen deficiency.",
+    "immediate_actions": [
+      "Rogue out symptomatic clumps in seed nurseries and avoid taking seed setts from affected fields.",
+      "Improve field drainage to prevent root stress that amplifies yellowing and cane decline.",
+      "Sterilize cutting knives with 10% bleach or 70% alcohol between clumps during sett preparation.",
+      "Avoid ratooning fields with widespread Yellow Leaf Disease incidence."
+    ],
+    "bio_agents": [],
+    "chemical_control": [
+      "No chemical fungicide or virucide cures SCYLV inside the plant.",
+      "Control the primary vector, sugarcane aphid (Melanaphis sacchari), with Imidacloprid 17.8% SL (0.5 mL/L) or Thiamethoxam 25% WG (0.3 g/L) when colonies appear on leaf undersides."
+    ],
+    "antibiotics_note": "Warning: Antibiotics do NOT cure Yellow Leaf Disease. It is caused by Sugarcane yellow leaf virus (SCYLV); antibiotics are ineffective against viruses and should not be applied.",
+    "prevention": [
+      "Plant SCYLV-resistant varieties or virus-indexed tissue-culture nursery seed.",
+      "Use 50–52°C hot-water / aerated steam sett treatment as part of clean-seed nursery hygiene.",
+      "Rotate severely affected sugarcane blocks with flooded rice or pulse crops.",
+      "Monitor aphid populations early and preserve natural predators such as ladybird beetles."
+    ]
+  }
+}
