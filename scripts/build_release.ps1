@@ -37,6 +37,7 @@ flutter gen-l10n --suppress-analytics
 
 $buildArgs = @(
   "build", "apk", "--release",
+  "--no-pub",
   "--build-name=$targetName",
   "--build-number=$targetCode",
   "--suppress-analytics"
