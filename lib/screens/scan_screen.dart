@@ -24,6 +24,7 @@ class ScanScreen extends StatefulWidget {
   final StorageService storageService;
   final ChatService chatService;
   final VoiceService voiceService;
+  final String? userId;
   final bool isActive;
   final ValueChanged<DiagnosisResult>? onDiagnosisSaved;
   final ValueChanged<DiagnosisResult>? onAskAssistant;
@@ -36,6 +37,7 @@ class ScanScreen extends StatefulWidget {
     required this.storageService,
     required this.chatService,
     required this.voiceService,
+    this.userId,
     required this.isActive,
     this.onDiagnosisSaved,
     this.onAskAssistant,
@@ -58,16 +60,43 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _initCamera();
+    if (widget.isActive) {
+      _initCamera();
+    } else {
+      _initializingCamera = false;
+    }
   }
 
   @override
   void didUpdateWidget(covariant ScanScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isActive != oldWidget.isActive) {
-      if (widget.isActive && _controller == null && !_initializingCamera) {
-        _initCamera();
+      if (widget.isActive) {
+        if (_controller == null && !_initializingCamera) {
+          _initCamera();
+        }
+      } else {
+        _releaseCamera();
       }
+    }
+  }
+
+  Future<void> _releaseCamera() async {
+    final controller = _controller;
+    _controller = null;
+    if (controller != null) {
+      if (_torchOn) {
+        try {
+          await controller.setFlashMode(FlashMode.off);
+        } catch (_) {}
+      }
+      await controller.dispose();
+    }
+    if (mounted) {
+      setState(() {
+        _torchOn = false;
+        _initializingCamera = false;
+      });
     }
   }
 
@@ -219,12 +248,13 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
 
   Future<void> _processImagePath(String rawPath) async {
     final savedPath = await _persistScanImage(rawPath);
-    final result = await widget.classifierService.classifyImageFile(savedPath);
+    final rawResult = await widget.classifierService.classifyImageFile(savedPath);
+    final result = rawResult.copyWith(userId: widget.userId);
 
     if (!mounted) return;
 
     if (result.confidence >= DiagnosisResult.confidenceThreshold) {
-      await widget.storageService.saveDiagnosis(result);
+      await widget.storageService.saveDiagnosis(result, userId: widget.userId);
       widget.onDiagnosisSaved?.call(result);
       if (!mounted) return;
       await _openReportDetail(result);

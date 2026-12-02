@@ -2,101 +2,172 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/chat_message.dart';
 import '../models/diagnosis_result.dart';
+import '../models/user_account.dart';
+import 'local_database_service.dart';
 
-/// Persists scan history, optional Gemini API key, and chat preferences locally.
+/// Persists scan history, chat messages, farmer profile/land details,
+/// and active session locally first in SQLite (`sugarcane_doctor.db`).
 class StorageService {
-  static const String _historyKey = 'sugarcane_scan_history_v1';
-  static const String _geminiApiKeyKey = 'sugarcane_gemini_api_key_v1';
+  static const String _legacyHistoryKey = 'sugarcane_scan_history_v1';
+  static const String _legacyChatHistoryKey = 'sugarcane_chat_history_v1';
   static const String _languageKey = 'sugarcane_preferred_language_v1';
-  static const String _chatHistoryKey = 'sugarcane_chat_history_v1';
-  static const int _maxHistoryEntries = 100;
-  static const int _maxChatEntries = 100;
+  static const String _activeUserIdKey = 'sugarcane_active_user_id_v1';
+  static const String _lastSyncAtKey = 'sugarcane_last_sync_at_v1';
+  static const String _migratedUsersKey = 'sugarcane_migrated_legacy_users_v1';
+  static const String defaultUserId = 'local_default_user';
+
+  final LocalDatabaseService localDb;
+
+  StorageService({LocalDatabaseService? localDb})
+      : localDb = localDb ?? LocalDatabaseService();
 
   Future<SharedPreferences> get _prefs => SharedPreferences.getInstance();
 
-  /// Loads saved diagnosis records sorted newest-first.
-  Future<List<DiagnosisResult>> loadHistory() async {
+  Future<String> _resolvedUserId(String? userId) async {
+    if (userId != null && userId.isNotEmpty) return userId;
+    return await getActiveUserId() ?? defaultUserId;
+  }
+
+  Future<void> _migrateLegacyDataIfNeeded(String userId) async {
     final prefs = await _prefs;
-    final raw = prefs.getString(_historyKey);
-    if (raw == null || raw.isEmpty) {
-      return [];
+    final migrated = prefs.getStringList(_migratedUsersKey) ?? [];
+    if (migrated.contains(userId)) return;
+
+    final legacyHistoryRaw = prefs.getString(_legacyHistoryKey);
+    if (legacyHistoryRaw != null && legacyHistoryRaw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(legacyHistoryRaw) as List<dynamic>;
+        for (final item in decoded.whereType<Map<String, dynamic>>()) {
+          final report = DiagnosisResult.fromJson(item).copyWith(userId: userId);
+          await localDb.upsertReport(report, userId: userId);
+        }
+        await prefs.remove(_legacyHistoryKey);
+      } catch (_) {}
     }
 
-    try {
-      final decoded = jsonDecode(raw) as List<dynamic>;
-      final results = decoded
-          .whereType<Map<String, dynamic>>()
-          .map(DiagnosisResult.fromJson)
-          .toList()
-        ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
-      return results;
-    } catch (_) {
-      return [];
+    final legacyChatRaw = prefs.getString(_legacyChatHistoryKey);
+    if (legacyChatRaw != null && legacyChatRaw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(legacyChatRaw) as List<dynamic>;
+        for (final item in decoded.whereType<Map<String, dynamic>>()) {
+          final msg = ChatMessage.fromJson(item).copyWith(userId: userId);
+          await localDb.upsertChatMessage(msg, userId: userId);
+        }
+        await prefs.remove(_legacyChatHistoryKey);
+      } catch (_) {}
     }
+
+    migrated.add(userId);
+    await prefs.setStringList(_migratedUsersKey, migrated);
   }
 
-  /// Saves a new diagnosis at the top of the scan history.
-  Future<void> saveDiagnosis(DiagnosisResult result) async {
-    final history = await loadHistory();
-    history.removeWhere((item) => item.id == result.id);
-    history.insert(0, result);
-    if (history.length > _maxHistoryEntries) {
-      history.removeRange(_maxHistoryEntries, history.length);
-    }
-    await _persistHistory(history);
+  // ---------------------------------------------------------------------------
+  // Active Session & Farmer Accounts
+  // ---------------------------------------------------------------------------
+
+  Future<String?> getActiveUserId() async {
+    final prefs = await _prefs;
+    final id = prefs.getString(_activeUserIdKey);
+    if (id == null || id.isEmpty) return null;
+    return id;
   }
 
-  /// Updates an existing diagnosis entry (for example after XAI heatmap generation).
-  Future<void> updateDiagnosis(DiagnosisResult updated) async {
-    final history = await loadHistory();
-    final index = history.indexWhere((item) => item.id == updated.id);
-    if (index >= 0) {
-      history[index] = updated;
-      await _persistHistory(history);
+  Future<void> setActiveUserId(String? userId) async {
+    final prefs = await _prefs;
+    if (userId == null || userId.isEmpty) {
+      await prefs.remove(_activeUserIdKey);
     } else {
-      await saveDiagnosis(updated);
+      await prefs.setString(_activeUserIdKey, userId);
     }
+  }
+
+  Future<UserAccount?> getActiveUser() async {
+    final id = await getActiveUserId();
+    if (id == null) return null;
+    return localDb.getUserById(id);
+  }
+
+  Future<void> saveUser(UserAccount user) => localDb.upsertUser(user);
+
+  Future<UserAccount?> findUserByIdentifier(String identifier) =>
+      localDb.getUserByIdentifier(identifier);
+
+  // ---------------------------------------------------------------------------
+  // Scan Reports (Local-first)
+  // ---------------------------------------------------------------------------
+
+  /// Loads saved diagnosis records sorted newest-first for the active user.
+  Future<List<DiagnosisResult>> loadHistory({String? userId}) async {
+    final uid = await _resolvedUserId(userId);
+    await _migrateLegacyDataIfNeeded(uid);
+    return localDb.loadReports(userId: uid);
+  }
+
+  /// Saves a new diagnosis locally first (marked pending sync).
+  Future<void> saveDiagnosis(DiagnosisResult result, {String? userId}) async {
+    final uid = await _resolvedUserId(userId);
+    await localDb.upsertReport(
+      result.copyWith(userId: uid, syncStatus: 'pending'),
+      userId: uid,
+    );
+  }
+
+  /// Updates an existing diagnosis entry (e.g. after XAI heatmap generation).
+  Future<void> updateDiagnosis(DiagnosisResult updated, {String? userId}) async {
+    final uid = await _resolvedUserId(userId);
+    await localDb.upsertReport(
+      updated.copyWith(userId: updated.userId ?? uid),
+      userId: uid,
+    );
   }
 
   /// Deletes a single diagnosis entry by [id].
-  Future<void> deleteDiagnosis(String id) async {
-    final history = await loadHistory();
-    history.removeWhere((item) => item.id == id);
-    await _persistHistory(history);
+  Future<void> deleteDiagnosis(String id) => localDb.deleteReport(id);
+
+  /// Clears all saved diagnosis entries for the active user.
+  Future<void> clearHistory({String? userId}) async {
+    final uid = await _resolvedUserId(userId);
+    await localDb.clearReports(uid);
   }
 
-  /// Clears all saved diagnosis entries.
-  Future<void> clearHistory() async {
-    final prefs = await _prefs;
-    await prefs.remove(_historyKey);
+  // ---------------------------------------------------------------------------
+  // Chat History (Local-first)
+  // ---------------------------------------------------------------------------
+
+  /// Loads saved agronomist chat messages in chronological order.
+  Future<List<ChatMessage>> loadChatHistory({String? userId}) async {
+    final uid = await _resolvedUserId(userId);
+    await _migrateLegacyDataIfNeeded(uid);
+    return localDb.loadChatMessages(userId: uid);
   }
 
-  Future<void> _persistHistory(List<DiagnosisResult> history) async {
-    final prefs = await _prefs;
-    final encoded = jsonEncode(history.map((e) => e.toJson()).toList());
-    await prefs.setString(_historyKey, encoded);
+  /// Appends or updates a single chat message locally first (pending sync).
+  Future<void> saveChatMessage(ChatMessage message, {String? userId}) async {
+    final uid = await _resolvedUserId(userId);
+    await localDb.upsertChatMessage(
+      message.copyWith(userId: uid, syncStatus: 'pending'),
+      userId: uid,
+    );
   }
 
-  /// Reads the optional user-provided Gemini API key.
-  Future<String?> getGeminiApiKey() async {
-    final prefs = await _prefs;
-    final key = prefs.getString(_geminiApiKeyKey)?.trim();
-    if (key == null || key.isEmpty) {
-      return null;
-    }
-    return key;
+  /// Persists agronomist chat messages locally.
+  Future<void> saveChatHistory(
+    List<ChatMessage> messages, {
+    String? userId,
+  }) async {
+    final uid = await _resolvedUserId(userId);
+    await localDb.saveAllChatMessages(messages, userId: uid);
   }
 
-  /// Saves or clears the optional Gemini API key.
-  Future<void> setGeminiApiKey(String? apiKey) async {
-    final prefs = await _prefs;
-    final trimmed = apiKey?.trim() ?? '';
-    if (trimmed.isEmpty) {
-      await prefs.remove(_geminiApiKeyKey);
-    } else {
-      await prefs.setString(_geminiApiKeyKey, trimmed);
-    }
+  /// Clears saved chat history for the active user.
+  Future<void> clearChatHistory({String? userId}) async {
+    final uid = await _resolvedUserId(userId);
+    await localDb.clearChatMessages(userId: uid);
   }
+
+  // ---------------------------------------------------------------------------
+  // Preferences & Sync Timestamps
+  // ---------------------------------------------------------------------------
 
   /// Preferred assistant language code (`en`, `hi`, or `mr`).
   Future<String> getPreferredLanguage() async {
@@ -110,38 +181,15 @@ class StorageService {
     await prefs.setString(_languageKey, languageCode);
   }
 
-  /// Loads saved agronomist chat messages in chronological order.
-  Future<List<ChatMessage>> loadChatHistory() async {
+  Future<DateTime?> getLastSyncAt() async {
     final prefs = await _prefs;
-    final raw = prefs.getString(_chatHistoryKey);
-    if (raw == null || raw.isEmpty) {
-      return [];
-    }
-
-    try {
-      final decoded = jsonDecode(raw) as List<dynamic>;
-      return decoded
-          .whereType<Map<String, dynamic>>()
-          .map(ChatMessage.fromJson)
-          .toList();
-    } catch (_) {
-      return [];
-    }
+    final iso = prefs.getString(_lastSyncAtKey);
+    if (iso == null || iso.isEmpty) return null;
+    return DateTime.tryParse(iso);
   }
 
-  /// Persists agronomist chat messages locally.
-  Future<void> saveChatHistory(List<ChatMessage> messages) async {
+  Future<void> setLastSyncAt(DateTime time) async {
     final prefs = await _prefs;
-    final trimmed = messages.length > _maxChatEntries
-        ? messages.sublist(messages.length - _maxChatEntries)
-        : messages;
-    final encoded = jsonEncode(trimmed.map((e) => e.toJson()).toList());
-    await prefs.setString(_chatHistoryKey, encoded);
-  }
-
-  /// Clears saved chat history.
-  Future<void> clearChatHistory() async {
-    final prefs = await _prefs;
-    await prefs.remove(_chatHistoryKey);
+    await prefs.setString(_lastSyncAtKey, time.toIso8601String());
   }
 }

@@ -1,11 +1,15 @@
 import 'dart:convert';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 import '../models/disease_advisory.dart';
 
 /// Loads and caches trilingual sugarcane pathology advisories (`en`, `hi`, `mr`).
 class AdvisoryService {
+  final AssetBundle _assetBundle;
   final Map<String, Map<String, DiseaseAdvisory>> _cacheByLang = {};
   final Map<String, Future<void>> _inFlightLoads = {};
+
+  AdvisoryService({AssetBundle? assetBundle})
+      : _assetBundle = assetBundle ?? rootBundle;
 
   static String _assetPathFor(String languageCode) {
     switch (languageCode) {
@@ -34,9 +38,11 @@ class AdvisoryService {
     final primaryPath = _assetPathFor(languageCode);
     String jsonString;
     try {
-      jsonString = await rootBundle.loadString(primaryPath);
+      jsonString = await _assetBundle.loadString(primaryPath);
     } catch (_) {
-      jsonString = await rootBundle.loadString('assets/data/disease_advisory.json');
+      jsonString = await _assetBundle.loadString(
+        'assets/data/disease_advisory.json',
+      );
     }
 
     final decoded = jsonDecode(jsonString) as Map<String, dynamic>;

@@ -2,101 +2,143 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
+import '../config/app_config.dart';
 import '../models/chat_message.dart';
 import '../models/diagnosis_result.dart';
-import '../models/disease_advisory.dart';
+import '../models/user_account.dart';
 import 'advisory_service.dart';
 import 'storage_service.dart';
 
-/// Hybrid sugarcane agronomist assistant supporting Gemini 2.5 Flash online
-/// (strictly replying in the selected app language) and an offline trilingual matcher.
+/// Sugarcane agronomist chat service using admin-configured Gemini AI online
+/// (with multimodal leaf photos, chat history, scan & farmer land context)
+/// and returning an honest connectivity notice when offline/unreachable.
 class ChatService {
-  static const String _geminiEndpoint =
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
   static const Duration _requestTimeout = Duration(seconds: 25);
 
   final AdvisoryService _advisoryService;
-  final StorageService _storageService;
   final http.Client _httpClient;
+  final String _apiKey;
+  final String _model;
+  final Future<bool> Function()? _internetChecker;
 
   ChatService({
     required AdvisoryService advisoryService,
-    required StorageService storageService,
+    StorageService? storageService,
     http.Client? httpClient,
+    String? geminiApiKeyOverride,
+    String? geminiModelOverride,
+    Future<bool> Function()? internetChecker,
   })  : _advisoryService = advisoryService,
-        _storageService = storageService,
-        _httpClient = httpClient ?? http.Client();
+        _httpClient = httpClient ?? http.Client(),
+        _apiKey = (geminiApiKeyOverride ?? AppConfig.geminiApiKey).trim(),
+        _model = (geminiModelOverride ?? AppConfig.geminiModel).trim(),
+        _internetChecker = internetChecker;
 
-  /// Sends [userMessage] with optional [diagnosisContext] and prior [history].
+  Uri get _endpoint => Uri.parse(
+        'https://generativelanguage.googleapis.com/v1beta/models/$_model:generateContent',
+      );
+
+  Future<bool> _hasInternet() async {
+    if (_internetChecker != null) {
+      return _internetChecker();
+    }
+    try {
+      final res = await InternetAddress.lookup(
+        'dns.google',
+      ).timeout(const Duration(seconds: 3));
+      return res.isNotEmpty && res.first.rawAddress.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Sends [userMessage] (and optional [imagePath]) with [diagnosisContext],
+  /// prior chat [history], [recentReports], and [farmerProfile] context.
   Future<ChatMessage> sendMessage({
     required String userMessage,
     List<ChatMessage> history = const [],
     DiagnosisResult? diagnosisContext,
+    List<DiagnosisResult> recentReports = const [],
+    UserAccount? farmerProfile,
+    String? imagePath,
+    String? userId,
     String languageCode = 'en',
   }) async {
     await _advisoryService.ensureLoaded(languageCode: languageCode);
 
     final trimmed = userMessage.trim();
-    final apiKey = await _storageService.getGeminiApiKey();
+    final online = await _hasInternet();
 
-    if (apiKey != null && apiKey.isNotEmpty) {
-      try {
-        final replyText = await _callGemini(
-          apiKey: apiKey,
-          userMessage: trimmed,
-          history: history,
-          diagnosisContext: diagnosisContext,
-          languageCode: languageCode,
-        );
-
-        return ChatMessage(
-          id: '${DateTime.now().microsecondsSinceEpoch}_ai',
-          role: ChatRole.assistant,
-          text: replyText,
-          timestamp: DateTime.now(),
-          source: ChatSource.gemini,
-          attachedDiagnosisId: diagnosisContext?.id,
-          attachedDiagnosisLabel: diagnosisContext?.predictedClass,
-        );
-      } on SocketException {
-        // Offline: fall back seamlessly.
-      } on TimeoutException {
-        // Timeout: fall back seamlessly.
-      } on http.ClientException {
-        // Network error: fall back seamlessly.
-      } catch (e) {
-        final offlineReply = _buildOfflineReply(
-          query: trimmed,
-          diagnosisContext: diagnosisContext,
-          languageCode: languageCode,
-        );
-        return ChatMessage(
-          id: '${DateTime.now().microsecondsSinceEpoch}_off',
-          role: ChatRole.assistant,
-          text: '$offlineReply\n\n_(Offline fallback: $e)_',
-          timestamp: DateTime.now(),
-          source: ChatSource.offline,
-          attachedDiagnosisId: diagnosisContext?.id,
-          attachedDiagnosisLabel: diagnosisContext?.predictedClass,
-        );
-      }
+    if (!online) {
+      return _buildNoInternetReply(
+        languageCode: languageCode,
+        diagnosisContext: diagnosisContext,
+        hasNewPhoto: imagePath != null && imagePath.isNotEmpty,
+        userId: userId,
+      );
     }
 
-    final offlineText = _buildOfflineReply(
-      query: trimmed,
-      diagnosisContext: diagnosisContext,
-      languageCode: languageCode,
-    );
+    if (_apiKey.isEmpty) {
+      return _buildServiceUnavailableReply(
+        languageCode: languageCode,
+        diagnosisContext: diagnosisContext,
+        hasNewPhoto: imagePath != null && imagePath.isNotEmpty,
+        userId: userId,
+      );
+    }
 
-    return ChatMessage(
-      id: '${DateTime.now().microsecondsSinceEpoch}_off',
-      role: ChatRole.assistant,
-      text: offlineText,
-      timestamp: DateTime.now(),
-      source: ChatSource.offline,
-      attachedDiagnosisId: diagnosisContext?.id,
-      attachedDiagnosisLabel: diagnosisContext?.predictedClass,
-    );
+    try {
+      final replyText = await _callGemini(
+        apiKey: _apiKey,
+        userMessage: trimmed,
+        history: history,
+        diagnosisContext: diagnosisContext,
+        recentReports: recentReports,
+        farmerProfile: farmerProfile,
+        imagePath: imagePath,
+        languageCode: languageCode,
+      );
+
+      return ChatMessage(
+        id: '${DateTime.now().microsecondsSinceEpoch}_ai',
+        userId: userId,
+        role: ChatRole.assistant,
+        text: replyText,
+        timestamp: DateTime.now(),
+        source: ChatSource.gemini,
+        attachedDiagnosisId: diagnosisContext?.id,
+        attachedDiagnosisLabel: diagnosisContext?.predictedClass,
+        syncStatus: 'pending',
+      );
+    } on SocketException {
+      return _buildNoInternetReply(
+        languageCode: languageCode,
+        diagnosisContext: diagnosisContext,
+        hasNewPhoto: imagePath != null && imagePath.isNotEmpty,
+        userId: userId,
+      );
+    } on TimeoutException {
+      return _buildNoInternetReply(
+        languageCode: languageCode,
+        diagnosisContext: diagnosisContext,
+        hasNewPhoto: imagePath != null && imagePath.isNotEmpty,
+        userId: userId,
+      );
+    } on http.ClientException {
+      return _buildNoInternetReply(
+        languageCode: languageCode,
+        diagnosisContext: diagnosisContext,
+        hasNewPhoto: imagePath != null && imagePath.isNotEmpty,
+        userId: userId,
+      );
+    } catch (_) {
+      return _buildServiceUnavailableReply(
+        languageCode: languageCode,
+        diagnosisContext: diagnosisContext,
+        hasNewPhoto: imagePath != null && imagePath.isNotEmpty,
+        userId: userId,
+      );
+    }
   }
 
   Future<String> _callGemini({
@@ -104,33 +146,62 @@ class ChatService {
     required String userMessage,
     required List<ChatMessage> history,
     required DiagnosisResult? diagnosisContext,
+    required List<DiagnosisResult> recentReports,
+    required UserAccount? farmerProfile,
+    required String? imagePath,
     required String languageCode,
   }) async {
     final systemPrompt = _buildSystemPrompt(
       diagnosisContext: diagnosisContext,
+      history: history,
+      recentReports: recentReports,
+      farmerProfile: farmerProfile,
       languageCode: languageCode,
     );
 
     final contents = <Map<String, dynamic>>[];
-    final recent = history.length > 10
-        ? history.sublist(history.length - 10)
+    final recent = history.length > 12
+        ? history.sublist(history.length - 12)
         : history;
 
     for (final msg in recent) {
-      if (msg.text.trim().isEmpty) continue;
+      if (msg.text.trim().isEmpty && !msg.hasImage) continue;
+      if (msg.isError) continue;
+      final prefix = msg.attachedDiagnosisLabel != null
+          ? '[Scan context: ${msg.attachedDiagnosisLabel}] '
+          : '';
       contents.add({
         'role': msg.isUser ? 'user' : 'model',
         'parts': [
-          {'text': msg.text},
+          {'text': '$prefix${msg.text}'.trim()},
         ],
       });
     }
 
+    final currentParts = <Map<String, dynamic>>[
+      if (userMessage.isNotEmpty) {'text': userMessage},
+    ];
+
+    if (imagePath != null && imagePath.isNotEmpty) {
+      final file = File(imagePath);
+      if (await file.exists()) {
+        final bytes = await file.readAsBytes();
+        currentParts.add({
+          'inline_data': {
+            'mime_type': _mimeTypeFor(imagePath),
+            'data': base64Encode(bytes),
+          },
+        });
+      }
+    }
+
+    if (currentParts.isEmpty) {
+      currentParts.add({'text': 'Analyze this sugarcane leaf.'});
+    }
+
     contents.add({
       'role': 'user',
-      'parts': [
-        {'text': userMessage},
-      ],
+      'parts': currentParts,
     });
 
     final body = jsonEncode({
@@ -141,14 +212,14 @@ class ChatService {
       },
       'contents': contents,
       'generationConfig': {
-        'temperature': 0.3,
+        'temperature': 0.35,
         'maxOutputTokens': 950,
       },
     });
 
     final response = await _httpClient
         .post(
-          Uri.parse(_geminiEndpoint),
+          _endpoint,
           headers: {
             'Content-Type': 'application/json',
             'x-goog-api-key': apiKey,
@@ -160,7 +231,7 @@ class ChatService {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw HttpException(
         'Gemini API returned HTTP ${response.statusCode}',
-        uri: Uri.parse(_geminiEndpoint),
+        uri: _endpoint,
       );
     }
 
@@ -188,8 +259,18 @@ class ChatService {
     return answer;
   }
 
+  String _mimeTypeFor(String path) {
+    final lower = path.toLowerCase();
+    if (lower.endsWith('.png')) return 'image/png';
+    if (lower.endsWith('.webp')) return 'image/webp';
+    return 'image/jpeg';
+  }
+
   String _buildSystemPrompt({
     required DiagnosisResult? diagnosisContext,
+    required List<ChatMessage> history,
+    required List<DiagnosisResult> recentReports,
+    required UserAccount? farmerProfile,
     required String languageCode,
   }) {
     final strictLanguageDirective = switch (languageCode) {
@@ -207,11 +288,36 @@ class ChatService {
       )
       ..writeln(strictLanguageDirective)
       ..writeln(
+        'Answer the user\'s exact question directly, concisely, and practically using the conversation history, any attached leaf photo/scan, and the farmer\'s land details. '
         'Key agronomic rules: '
-        '1) Explicitly warn that antibiotics do NOT cure fungal (Red Rot, Rust) or viral (Mosaic, Yellow Leaf) sugarcane diseases. '
-        '2) Recommend physical field checks first (splitting Red Rot stalks for white cross-bands, rubbing Rust undersides for spore powder, checking Yellow Leaf midrib undersides). '
-        '3) Include bio-agents (Trichoderma viride, Pseudomonas fluorescens) for fungal diseases, aphid vector control for viral diseases, MPKV/VSI varieties (Co 86032, CoM 0265; replacing susceptible CoC 671), ratoon (khodwa/खोडवा) care, 50–52°C hot-water sett treatment, rice rotation, and Guntha/Acre guidance (40 Guntha = 1 Acre, 200 L water/Acre).',
+        '1) Warn that antibiotics do NOT cure fungal (Red Rot, Rust) or viral (Mosaic, Yellow Leaf) sugarcane diseases. '
+        '2) Recommend physical field checks when relevant (splitting Red Rot stalks, checking Rust undersides, checking Yellow Leaf midribs). '
+        '3) Use MPKV/VSI guidance (bio-agents Trichoderma viride & Pseudomonas fluorescens, aphid vector control for viral diseases, Co 86032 / CoM 0265, ratoon/khodwa care, 50-52C hot-water sett treatment, Guntha/Acre math: 40 Guntha = 1 Acre, 200 L water/Acre).',
       );
+
+    if (farmerProfile != null) {
+      buffer
+        ..writeln('\nFarmer & Land Context:')
+        ..writeln('- Farmer: ${farmerProfile.fullName}')
+        ..writeln(
+          '- Land Area: ${farmerProfile.farmAreaAcres.toStringAsFixed(2)} Acres (${farmerProfile.farmAreaGuntha} Guntha)',
+        );
+      if (farmerProfile.village.isNotEmpty) {
+        buffer.writeln('- Village/Taluka: ${farmerProfile.village}');
+      }
+      if (farmerProfile.caneVariety.isNotEmpty) {
+        buffer.writeln('- Sugarcane Variety: ${farmerProfile.caneVariety}');
+      }
+      if (farmerProfile.soilType.isNotEmpty) {
+        buffer.writeln('- Soil Type: ${farmerProfile.soilType}');
+      }
+      if (farmerProfile.irrigationType.isNotEmpty) {
+        buffer.writeln('- Irrigation: ${farmerProfile.irrigationType}');
+      }
+      if (farmerProfile.plantingType.isNotEmpty) {
+        buffer.writeln('- Planting Stage: ${farmerProfile.plantingType}');
+      }
+    }
 
     if (diagnosisContext != null) {
       final advisory = _advisoryService.getAdvisory(
@@ -220,7 +326,7 @@ class ChatService {
       );
       final pct = (diagnosisContext.confidence * 100).toStringAsFixed(1);
       buffer
-        ..writeln('\nAttached Leaf Scan Context:')
+        ..writeln('\nActive Leaf Scan Context:')
         ..writeln('- Top predicted class: ${diagnosisContext.predictedClass}')
         ..writeln('- Confidence: $pct% (status: ${diagnosisContext.status})')
         ..writeln(
@@ -241,294 +347,128 @@ class ChatService {
           )
           ..writeln('  Antibiotics note: ${advisory.antibioticsNote}');
       }
+    } else {
+      final historyDisease = _inferDiseaseFromHistory(history);
+      if (historyDisease != null) {
+        buffer.writeln(
+          '\nOngoing Chat Context: Earlier turns discussed $historyDisease.',
+        );
+      }
+      if (recentReports.isNotEmpty) {
+        final summary = recentReports
+            .take(3)
+            .map(
+              (r) =>
+                  '${r.predictedClass} (${(r.confidence * 100).toStringAsFixed(0)}%)',
+            )
+            .join(', ');
+        buffer.writeln('\nFarmer Recent Saved Leaf Scans: $summary');
+      }
     }
 
     return buffer.toString();
   }
 
-  String _buildOfflineReply({
-    required String query,
-    required DiagnosisResult? diagnosisContext,
+  ChatMessage _buildNoInternetReply({
     required String languageCode,
+    required DiagnosisResult? diagnosisContext,
+    required bool hasNewPhoto,
+    required String? userId,
   }) {
-    final lower = query.toLowerCase();
-    final detectedClass = _detectDiseaseClass(lower, diagnosisContext);
-    final advisory = detectedClass != null
-        ? _advisoryService.getAdvisory(
-            detectedClass,
-            languageCode: languageCode,
-          )
-        : null;
-
-    if (_matchesAny(lower, [
-      'antibiotic',
-      'streptomycin',
-      'tetracycline',
-      'एंटीबायोटिक',
-      'प्रतिजैविक',
-      'अँटीबायोटिक',
-    ])) {
-      final fallbackNote = switch (languageCode) {
-        'mr' =>
-          'स्ट्रेप्टोमायसिन किंवा टेट्रासायक्लिन सारखी अँटीबायोटिक्स ऊसातील बुरशीजन्य (लाल सड, तांबेरा) किंवा विषाणूजन्य (मोझेक, पिवळी पाने) रोग बरे करत नाहीत. अँटीबायोटिक्स फवारू नका.',
-        'hi' =>
-          'स्ट्रेप्टोमाइसिन या टेट्रासाइक्लिन जैसे एंटीबायोटिक गन्ने के फफूंद (लाल सड़न, तांबेरा) या वायरस (मोज़ेक, पीली पत्ती) रोगों को ठीक नहीं करते। एंटीबायोटिक का छिड़काव न करें।',
-        _ =>
-          'Antibiotics (such as streptomycin or tetracycline) do NOT cure fungal (Red Rot, Rust) or viral (Mosaic, Yellow Leaf) sugarcane diseases. Do not spray antibiotics.',
-      };
-      return _withHeader(
-        languageCode: languageCode,
-        en: 'Antibiotics Warning (Offline Advisory)',
-        hi: 'एंटीबायोटिक चेतावनी (ऑफ़लाइन सलाह)',
-        mr: 'अँटीबायोटिक्स चेतावणी (ऑफलाइन सल्ला)',
-        body: advisory?.antibioticsNote ?? fallbackNote,
-      );
-    }
-
-    if (_matchesAny(lower, [
-      'guntha',
-      'acre',
-      'spray calculation',
-      'water',
-      'tank',
-      'pump',
-      'गुंठा',
-      'गुंठे',
-      'एकड़',
-      'एकर',
-      'पंप',
-      'लिटर',
-    ])) {
-      return _withHeader(
-        languageCode: languageCode,
-        en: 'Guntha / Acre Spray Formula',
-        hi: 'गुंठा / एकड़ छिड़काव गणना',
-        mr: 'गुंठा / एकर फवारणी प्रमाण',
-        body: switch (languageCode) {
-          'mr' =>
-            '• ४० गुंठे = १ एकर (१ एकरासाठी मानक २०० लिटर पाणी).\n'
-            '• १ गुंठ्यासाठी सुमारे ५ लिटर पाणी लागते (१५ लिटरचा १ पंप म्हणजे सुमारे ३ गुंठे).\n'
-            '• अझॉक्सिस्ट्रोबिन + डायफेनोकोनाझोल / प्रोपिकोनाझोल १ मि.ली./लिटर = १५ लिटर पंपात १५ मि.ली. (१ एकरास २०० मि.ली.).\n'
-            '• स्यूडोमोनास फवारणी (५ ग्रॅ./लिटर) = १५ लिटर पंपात ७५ ग्रॅम (१ एकरास १ किग्रॅ.).',
-          'hi' =>
-            '• 40 गुंठा = 1 एकड़ (1 एकड़ के लिए मानक 200 लीटर पानी).\n'
-            '• 1 गुंठा के लिए लगभग 5 लीटर पानी लगता है (15 लीटर के 1 पंप से लगभग 3 गुंठा क्षेत्र).\n'
-            '• एज़ोक्सीस्ट्रोबिन + डाइफेनोकोनाज़ोल / प्रोपिकोनाज़ोल 1 मि.ली./लीटर = 15 लीटर पंप में 15 मि.ली. (1 एकड़ के लिए 200 मि.ली.).\n'
-            '• स्यूडोमोनास छिड़काव (5 ग्रा./लीटर) = 15 लीटर पंप में 75 ग्राम (1 एकड़ के लिए 1 किग्रा.).',
-          _ =>
-            '• 40 Guntha = 1 Acre (standard spray volume: 200 L water per Acre, or 5 L per Guntha).\n'
-            '• One 15 L knapsack pump covers roughly 3 Guntha.\n'
-            '• Azoxystrobin + Difenoconazole or Propiconazole @ 1 mL/L = 15 mL per 15 L pump (200 mL/Acre).\n'
-            '• Pseudomonas fluorescens @ 5 g/L = 75 g per 15 L pump (1 kg/Acre).',
-        },
-      );
-    }
-
-    if (_matchesAny(lower, [
-      'hot water',
-      'sett',
-      '50',
-      '52',
-      'nursery',
-      'गर्म पानी',
-      'बीज उपचार',
-      'बेणे',
-      'गरम पाणी',
-    ])) {
-      return _withHeader(
-        languageCode: languageCode,
-        en: '50–52°C Hot-Water Sett Treatment',
-        hi: '50–52°C गर्म पानी बीज (सेट) उपचार',
-        mr: '५०–५२°C गरम पाणी बेणे प्रक्रिया',
-        body: switch (languageCode) {
-          'mr' =>
-            '• MPKV राहुरी व VSI पुणे शिफारसीनुसार रोपवाटिकेतील बेणे ५०–५२°C गरम पाण्यात किंवा बाष्प प्रक्रियेत २ तास ठेवा.\n'
-            '• बेणे थंड झाल्यावर ट्रायकोडर्मा व्हिरीडी (१० ग्रॅ./लिटर) किंवा बुरशीनाशक द्रावणात १५–२० मिनिटे बुडवा.\n'
-            '• लाल सड किंवा मोझेक आलेल्या प्लॉटमधून बेणे घेऊ नका; कोयते १०% ब्लीचने स्वच्छ करा.',
-          'hi' =>
-            '• MPKV राहुरी व VSI पुणे की सिफारिश के अनुसार नर्सरी सेट को 50–52°C गर्म पानी या भाप में 2 घंटे उपचारित करें।\n'
-            '• ठंडा होने पर ट्राइकोडर्मा विरिडी (10 ग्रा./लीटर) या अनुशंसित फफूंदनाशी घोल में 15–20 मिनट डुबोएं।\n'
-            '• लाल सड़न या मोज़ेक प्रभावित खेत से बीज न लें; चाकू 10% ब्लीच से साफ़ करें।',
-          _ =>
-            '• Per MPKV Rahuri & VSI Pune nurseries, treat setts at 50–52°C hot water or aerated steam for 2 hours.\n'
-            '• After cooling, dip setts for 15–20 minutes in Trichoderma viride (10 g/L) or a recommended fungicide.\n'
-            '• Never select setts from Red Rot, Mosaic, or Yellow Leaf plots; sanitize knives with 10% bleach.',
-        },
-      );
-    }
-
-    if (_matchesAny(lower, [
-      '86032',
-      '0265',
-      '671',
-      'variety',
-      'varieties',
-      'ratoon',
-      'khodwa',
-      'mpkv',
-      'vsi',
-      'खोडवा',
-      'पेड़ी',
-      'वाण',
-      'किस्म',
-    ])) {
-      return _withHeader(
-        languageCode: languageCode,
-        en: 'MPKV Rahuri & VSI Pune Varieties & Ratoon Care',
-        hi: 'MPKV राहुरी व VSI पुणे किस्में और पेड़ी (खोडवा) देखभाल',
-        mr: 'MPKV राहुरी व VSI पुणे वाण आणि खोडवा व्यवस्थापन',
-        body: switch (languageCode) {
-          'mr' =>
-            '• शिफारस केलेले रोगसहनशील वाण: Co 86032 (फुले ८६०३२) आणि CoM 0265 (फुले २६५).\n'
-            '• CoC 671 हा वाण तांबूस सड (Red Rot) साठी अत्यंत संवेदनशील असल्याने प्रादुर्भावग्रस्त भागात टाळावा.\n'
-            '• खोडवा (ratoon) व्यवस्थापन: लाल सड किंवा जास्त पिवळी पाने असल्यास खोडवा ठेवू नका व भात/कडधान्य फेरपालट करा. निरोगी पिकात बुडखे छाटणी, पाचट आच्छादन व ट्रायकोडर्मा वापरा.',
-          'hi' =>
-            '• अनुशंसित रोग-सहनशील किस्में: Co 86032 और CoM 0265।\n'
-            '• CoC 671 लाल सड़न (Red Rot) के प्रति बहुत संवेदनशील है, इसलिए प्रकोप वाले क्षेत्रों में इसे बदलें।\n'
-            '• पेड़ी (खोडवा) देखभाल: लाल सड़न या अधिक पीली पत्ती वाले खेत में पेड़ी न रखें और धान से फसल चक्र करें। स्वस्थ पेड़ी में ठूंठ छंटाई, मल्चिंग व ट्राइकोडर्मा दें।',
-          _ =>
-            '• Recommended MPKV Rahuri & VSI Pune varieties: Co 86032 and CoM 0265.\n'
-            '• CoC 671 is highly susceptible to Red Rot—replace it with resistant varieties in affected belts.\n'
-            '• Ratoon (khodwa) care: Do NOT ratoon Red Rot or heavily Yellow Leaf-affected fields; rotate with rice. In healthy ratoons, practice stubble shaving, trash mulching, and Trichoderma application.',
-        },
-      );
-    }
-
-    if (advisory != null) {
-      return _formatLocalizedAdvisory(
-        advisory: advisory,
-        diagnosisContext: diagnosisContext,
-        languageCode: languageCode,
-      );
-    }
-
-    return _withHeader(
+    final scanLine = _offlinePhotoScanSummary(
       languageCode: languageCode,
-      en: 'Sugarcane Agronomist (Offline Mode)',
-      hi: 'गन्ना कृषि विशेषज्ञ (ऑफ़लाइन मोड)',
-      mr: 'ऊस कृषी तज्ज्ञ (ऑफलाइन मोड)',
-      body: switch (languageCode) {
-        'mr' =>
-          'मी तांबूस सड, तांबेरा, मोझेक, पिवळी पाने, ५०–५२°C बेणे प्रक्रिया, MPKV राहुरी / VSI पुणे वाण (Co 86032, CoM 0265) आणि गुंठा फवारणी प्रमाणाबद्दल ऑफलाइन मदत करू शकतो.',
-        'hi' =>
-          'मैं लाल सड़न, तांबेरा (रस्ट), मोज़ेक, पीली पत्ती, 50–52°C बीज उपचार, MPKV राहुरी / VSI पुणे किस्में (Co 86032, CoM 0265) और गुंठा छिड़काव मात्रा पर ऑफलाइन मदद कर सकता हूँ।',
-        _ =>
-          'I can help offline with Red Rot, Rust, Mosaic, Yellow Leaf, 50–52°C sett treatment, MPKV Rahuri / VSI Pune varieties (Co 86032, CoM 0265), and Guntha/Acre spray calculations.',
-      },
+      diagnosisContext: diagnosisContext,
+      hasNewPhoto: hasNewPhoto,
+    );
+
+    final baseNotice = switch (languageCode) {
+      'mr' =>
+        'माझ्याकडे सध्या इंटरनेट कनेक्टिव्हिटी नाही, त्यामुळे मी तुम्हाला योग्य उत्तर देऊ शकत नाही. तुमचा मेसेज फोनमध्ये जतन केला आहे—कृपया इंटरनेट सुरू करून पुन्हा विचारा.',
+      'hi' =>
+        'मेरे पास अभी इंटरनेट कनेक्टिविटी नहीं है, इसलिए मैं आपको सही जवाब नहीं दे सकता। आपका संदेश फोन में सेव कर लिया गया है—कृपया इंटरनेट से जुड़कर फिर से पूछें।',
+      _ =>
+        "I don't have Internet connectivity right now, so I can't respond to you properly. Your message has been saved locally—please connect to the Internet and try again.",
+    };
+
+    final text = scanLine == null ? baseNotice : '$scanLine\n\n$baseNotice';
+    return ChatMessage(
+      id: '${DateTime.now().microsecondsSinceEpoch}_off',
+      userId: userId,
+      role: ChatRole.assistant,
+      text: text,
+      timestamp: DateTime.now(),
+      source: ChatSource.offline,
+      attachedDiagnosisId: diagnosisContext?.id,
+      attachedDiagnosisLabel: diagnosisContext?.predictedClass,
+      isError: true,
+      syncStatus: 'pending',
     );
   }
 
-  String _formatLocalizedAdvisory({
-    required DiseaseAdvisory advisory,
-    required DiagnosisResult? diagnosisContext,
+  ChatMessage _buildServiceUnavailableReply({
     required String languageCode,
+    required DiagnosisResult? diagnosisContext,
+    required bool hasNewPhoto,
+    required String? userId,
   }) {
-    final sections = <String>[];
-
-    if (diagnosisContext != null &&
-        diagnosisContext.predictedClass == advisory.className) {
-      final pct = (diagnosisContext.confidence * 100).toStringAsFixed(1);
-      sections.add('${advisory.displayName} ($pct%)');
-    }
-
-    sections.add('${advisory.pathogen} (${advisory.pathogenType})');
-    sections.add(advisory.confirmationCheck);
-    if (advisory.immediateActions.isNotEmpty) {
-      sections.add('• ${advisory.immediateActions.join('\n• ')}');
-    }
-    if (advisory.bioAgents.isNotEmpty) {
-      sections.add('• ${advisory.bioAgents.join('\n• ')}');
-    }
-    if (advisory.chemicalControl.isNotEmpty) {
-      sections.add('• ${advisory.chemicalControl.join('\n• ')}');
-    }
-    sections.add(advisory.antibioticsNote);
-    if (advisory.prevention.isNotEmpty) {
-      sections.add('• ${advisory.prevention.join('\n• ')}');
-    }
-
-    return _withHeader(
+    final scanLine = _offlinePhotoScanSummary(
       languageCode: languageCode,
-      en: '${advisory.displayName} — Offline Advisory',
-      hi: '${advisory.displayName} — ऑफ़लाइन सलाह',
-      mr: '${advisory.displayName} — ऑफलाइन सल्ला',
-      body: sections.join('\n\n'),
+      diagnosisContext: diagnosisContext,
+      hasNewPhoto: hasNewPhoto,
+    );
+
+    final baseNotice = switch (languageCode) {
+      'mr' =>
+        'सध्या AI सेवेशी संपर्क होऊ शकत नाही, त्यामुळे मी तुमच्या प्रश्नाचे योग्य उत्तर देऊ शकत नाही. तुमचा मेसेज स्थानिक पातळीवर जतन केला आहे—कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.',
+      'hi' =>
+        'अभी AI सेवा से संपर्क नहीं हो पा रहा है, इसलिए मैं आपके सवाल का सही जवाब नहीं दे सकता। आपका संदेश स्थानीय रूप से सहेजा गया है—कृपया कुछ देर बाद पुनः प्रयास करें।',
+      _ =>
+        "I can't reach the AI assistant right now, so I can't respond to you properly. Your message is saved locally—please try again shortly.",
+    };
+
+    final text = scanLine == null ? baseNotice : '$scanLine\n\n$baseNotice';
+    return ChatMessage(
+      id: '${DateTime.now().microsecondsSinceEpoch}_off',
+      userId: userId,
+      role: ChatRole.assistant,
+      text: text,
+      timestamp: DateTime.now(),
+      source: ChatSource.offline,
+      attachedDiagnosisId: diagnosisContext?.id,
+      attachedDiagnosisLabel: diagnosisContext?.predictedClass,
+      isError: true,
+      syncStatus: 'pending',
     );
   }
 
-  String? _detectDiseaseClass(
-    String lowerQuery,
-    DiagnosisResult? diagnosisContext,
-  ) {
-    if (_matchesAny(lowerQuery, [
-      'red rot',
-      'redrot',
-      'colletotrichum',
-      'लाल सड़न',
-      'लाल सडन',
-      'तांबूस सड',
-      'लाल सड',
-    ])) {
-      return 'RedRot';
-    }
-    if (_matchesAny(lowerQuery, [
-      'rust',
-      'puccinia',
-      'तांबेरा',
-      'रतुआ',
-      'गेरुआ',
-    ])) {
-      return 'Rust';
-    }
-    if (_matchesAny(lowerQuery, [
-      'mosaic',
-      'scmv',
-      'मोज़ेक',
-      'मोझेक',
-    ])) {
-      return 'Mosaic';
-    }
-    if (_matchesAny(lowerQuery, [
-      'yellow',
-      'scylv',
-      'midrib',
-      'पीली पत्ती',
-      'पिवळी पाने',
-      'पिवळेपणा',
-    ])) {
-      return 'Yellow';
-    }
-    if (_matchesAny(lowerQuery, [
-      'healthy',
-      'स्वस्थ',
-      'निरोगी',
-    ])) {
-      return 'Healthy';
-    }
-    return diagnosisContext?.predictedClass;
+  String? _offlinePhotoScanSummary({
+    required String languageCode,
+    required DiagnosisResult? diagnosisContext,
+    required bool hasNewPhoto,
+  }) {
+    if (!hasNewPhoto || diagnosisContext == null) return null;
+    final advisory = _advisoryService.getAdvisory(
+      diagnosisContext.predictedClass,
+      languageCode: languageCode,
+    );
+    final label = advisory?.displayName ?? diagnosisContext.predictedClass;
+    final pct = (diagnosisContext.confidence * 100).toStringAsFixed(1);
+
+    return switch (languageCode) {
+      'mr' => '**ऑफलाइन पान तपासणी:** $label ($pct%) — अहवाल विभागात जतन केले.',
+      'hi' => '**ऑफ़लाइन पत्ती जांच:** $label ($pct%) — रिपोर्ट सेक्शन में सहेजा गया।',
+      _ => '**On-Device Leaf Scan:** $label ($pct%) — saved in Reports.',
+    };
   }
 
-  bool _matchesAny(String text, List<String> terms) {
-    for (final term in terms) {
-      if (text.contains(term)) {
-        return true;
+  String? _inferDiseaseFromHistory(List<ChatMessage> history) {
+    for (var i = history.length - 1; i >= 0; i--) {
+      final msg = history[i];
+      if (msg.attachedDiagnosisLabel != null &&
+          msg.attachedDiagnosisLabel!.isNotEmpty) {
+        return msg.attachedDiagnosisLabel;
       }
     }
-    return false;
-  }
-
-  String _withHeader({
-    required String languageCode,
-    required String en,
-    required String hi,
-    required String mr,
-    required String body,
-  }) {
-    final title = switch (languageCode) {
-      'hi' => hi,
-      'mr' => mr,
-      _ => en,
-    };
-    return '**$title**\n\n$body';
+    return null;
   }
 }

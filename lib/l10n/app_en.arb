@@ -7,9 +7,11 @@
   "languageHindi": "हिंदी (Hindi)",
   "languageMarathi": "मराठी (Marathi)",
   "continueLabel": "Continue",
+  "tabHome": "Home",
   "tabScan": "Scan",
   "tabReports": "Reports",
   "tabChat": "Agri-Chat",
+  "tabProfile": "Profile",
   "scanGuideBanner": "Align 1 leaf inside the 1:1 square • On-device AI",
   "pickFromGallery": "Pick from Gallery",
   "analyzingLeaf": "Analyzing sugarcane leaf offline...",
@@ -137,5 +139,124 @@
   "classMosaic": "Sugarcane Mosaic",
   "classRedRot": "Red Rot",
   "classRust": "Sugarcane Rust",
-  "classYellow": "Yellow Leaf Disease"
+  "classYellow": "Yellow Leaf Disease",
+  "authLoginTitle": "Farmer Sign In",
+  "authRegisterTitle": "Create Farmer Account",
+  "authSubtitle": "Offline-first account • Scans & chats sync automatically when online",
+  "authLoginTab": "Login",
+  "authRegisterTab": "Register",
+  "authFullNameLabel": "Full Name",
+  "authIdentifierLabel": "Mobile Number or Email",
+  "authIdentifierHint": "e.g. 9876543210 or name@example.com",
+  "authVillageLabel": "Village / Taluka",
+  "authFarmAcresLabel": "Acres",
+  "authPasswordLabel": "Password",
+  "authConfirmPasswordLabel": "Confirm Password",
+  "authLoginAction": "Sign In",
+  "authRegisterAction": "Register & Continue",
+  "authOfflineNote": "Works 100% offline. Your profile, scans, and chats are stored locally first and synced to the database when Internet is available.",
+  "authErrorInvalidName": "Please enter your full name (at least 2 characters).",
+  "authErrorInvalidIdentifier": "Please enter a valid mobile number or email.",
+  "authErrorWeakPassword": "Password must be at least 6 characters.",
+  "authErrorPasswordMismatch": "Passwords do not match.",
+  "authErrorAccountExists": "An account with this mobile number or email already exists.",
+  "authErrorInvalidCredentials": "Invalid mobile/email or password.",
+  "homeGreeting": "Welcome, {name}",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "homeFarmerFallback": "Farmer",
+  "homeLocalDbSynced": "Local database & cloud records are up to date.",
+  "homeLocalDbPending": "{count} local items waiting for Internet sync.",
+  "@homeLocalDbPending": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeQuickActionsTitle": "Quick Sections",
+  "homeActionScanTitle": "Scan Leaf",
+  "homeActionScanSub": "Camera or gallery AI",
+  "homeActionChatTitle": "Agri-Chat",
+  "homeActionChatSub": "Voice, text & leaf photo",
+  "homeActionReportsTitle": "Saved Reports",
+  "homeReportsCount": "{count} saved scans",
+  "@homeReportsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeActionCalcTitle": "Spray Calc",
+  "homeActionCalcSub": "Guntha & Acre dosage",
+  "homeLatestScanTitle": "Latest Leaf Scan",
+  "homeNoScansYet": "No scans yet. Scan a sugarcane leaf to inspect AI focus and get MPKV/VSI guidance.",
+  "homeDiseaseGuideTitle": "Sugarcane Disease Guide (MPKV / VSI)",
+  "homeSelectDiseaseLabel": "Select Disease / Class",
+  "profileTitle": "Profile & Sync",
+  "profileDetailsTitle": "Farmer Details",
+  "saveProfileButton": "Save Profile Locally & Queue Sync",
+  "profileSavedMessage": "Profile saved locally.",
+  "syncSectionTitle": "Local-First Database Sync",
+  "syncNeverLabel": "Not synced yet",
+  "syncPendingSummary": "{total} pending ({chats} chats, {reports} reports)",
+  "@syncPendingSummary": {
+    "placeholders": {
+      "total": { "type": "int" },
+      "chats": { "type": "int" },
+      "reports": { "type": "int" }
+    }
+  },
+  "syncLastTimeLabel": "Last synced: {time}",
+  "@syncLastTimeLabel": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "syncNowButton": "Sync to Database Now",
+  "syncSuccessMessage": "All pending chats, reports, and profile synced to database.",
+  "syncAllUpToDate": "All local records are already synced.",
+  "syncOfflineMessage": "No Internet access. Data remains safely saved locally.",
+  "syncNoEndpointMessage": "Saved locally. Add a Remote Database URL below to enable cloud sync.",
+  "syncFailedMessage": "Cloud sync failed. Data remains safely saved locally.",
+  "cloudAndAiConfigTitle": "AI & Remote Database Settings",
+  "remoteDbProviderLabel": "Database Backend Type",
+  "remoteProviderAuto": "Auto-detect from URL",
+  "remoteProviderCustom": "Custom REST API",
+  "remoteDbUrlLabel": "Remote Database Endpoint URL",
+  "remoteDbKeyLabel": "Database API Key / Auth Token",
+  "remoteDbHelp": "Chats, scans, and user records are always saved in local SQLite first and automatically pushed to Firebase RTDB, Supabase REST, or your custom REST API when Internet access is available.",
+  "saveCloudConfigButton": "Save Settings & Sync",
+  "cloudSettingsSavedMessage": "Settings saved.",
+  "logoutLabel": "Logout",
+  "logoutConfirmMessage": "Sign out of this account? Your locally saved scans and chats will remain safely on this device.",
+  "chatAttachPhotoTooltip": "Scan or add leaf photo",
+  "chatScanCameraOption": "Scan Leaf with Camera",
+  "chatAddGalleryOption": "Add Leaf Photo from Gallery",
+  "chatAttachSavedReportOption": "Attach Saved Report Context",
+  "chatAnalyzePhotoPrompt": "Analyze this sugarcane leaf photo and suggest MPKV/VSI actions.",
+  "chatPhotoError": "Could not process photo",
+  "chatStatusSynced": "Synced to DB",
+  "chatStatusSavedLocally": "Saved locally",
+  "chatEmptySubtitle": "Ask any sugarcane farming or disease question by text, voice, or leaf photo.",
+  "chatSuggestedQuestionsTitle": "Suggested questions",
+  "chatSenderYou": "You",
+  "chatSenderAgent": "Agri-Doctor",
+  "farmerLandDetailsTitle": "Farmer & Land Details",
+  "landVarietyLabel": "Primary Sugarcane Variety",
+  "landSoilLabel": "Soil Type",
+  "landIrrigationLabel": "Irrigation",
+  "landPlantingStageLabel": "Planting Stage",
+  "dataStorageTitle": "Your Data & Storage",
+  "dataStorageDescription": "Your farmer profile, land details, leaf scan photos, reports, and Agri-Chat history are saved locally on your phone first so everything works offline, and automatically synced to the cloud database when Internet connectivity is available.",
+  "dataPendingLabel": "Pending Sync",
+  "syncSavedLocallyOnlyMessage": "Saved locally on device. Cloud sync is managed by your administrator.",
+  "reportsStorageSummary": "{total} saved locally • {synced} synced • {localOnly} awaiting sync",
+  "@reportsStorageSummary": {
+    "placeholders": {
+      "total": { "type": "int" },
+      "synced": { "type": "int" },
+      "localOnly": { "type": "int" }
+    }
+  }
 }

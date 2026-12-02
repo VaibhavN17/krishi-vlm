@@ -1,0 +1,24 @@
+{
+  "model_name": "efficientnetv2b0",
+  "input": {
+    "shape": [
+      1,
+      224,
+      224,
+      3
+    ],
+    "dtype": "float32",
+    "channel_order": "RGB",
+    "preprocessing": "center-crop square then resize; pass raw 0-255 pixel values (normalization is inside model)"
+  },
+  "output": "temperature-calibrated softmax probabilities matching labels.json",
+  "temperature": 0.6212585641187648,
+  "suggested_confidence_threshold": 0.7,
+  "classes": [
+    "Healthy",
+    "Mosaic",
+    "RedRot",
+    "Rust",
+    "Yellow"
+  ]
+}

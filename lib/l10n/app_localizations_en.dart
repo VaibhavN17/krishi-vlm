@@ -31,6 +31,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueLabel => 'Continue';
 
   @override
+  String get tabHome => 'Home';
+
+  @override
   String get tabScan => 'Scan';
 
   @override
@@ -38,6 +41,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tabChat => 'Agri-Chat';
+
+  @override
+  String get tabProfile => 'Profile';
 
   @override
   String get scanGuideBanner =>
@@ -372,4 +378,288 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get classYellow => 'Yellow Leaf Disease';
+
+  @override
+  String get authLoginTitle => 'Farmer Sign In';
+
+  @override
+  String get authRegisterTitle => 'Create Farmer Account';
+
+  @override
+  String get authSubtitle =>
+      'Offline-first account • Scans & chats sync automatically when online';
+
+  @override
+  String get authLoginTab => 'Login';
+
+  @override
+  String get authRegisterTab => 'Register';
+
+  @override
+  String get authFullNameLabel => 'Full Name';
+
+  @override
+  String get authIdentifierLabel => 'Mobile Number or Email';
+
+  @override
+  String get authIdentifierHint => 'e.g. 9876543210 or name@example.com';
+
+  @override
+  String get authVillageLabel => 'Village / Taluka';
+
+  @override
+  String get authFarmAcresLabel => 'Acres';
+
+  @override
+  String get authPasswordLabel => 'Password';
+
+  @override
+  String get authConfirmPasswordLabel => 'Confirm Password';
+
+  @override
+  String get authLoginAction => 'Sign In';
+
+  @override
+  String get authRegisterAction => 'Register & Continue';
+
+  @override
+  String get authOfflineNote =>
+      'Works 100% offline. Your profile, scans, and chats are stored locally first and synced to the database when Internet is available.';
+
+  @override
+  String get authErrorInvalidName =>
+      'Please enter your full name (at least 2 characters).';
+
+  @override
+  String get authErrorInvalidIdentifier =>
+      'Please enter a valid mobile number or email.';
+
+  @override
+  String get authErrorWeakPassword => 'Password must be at least 6 characters.';
+
+  @override
+  String get authErrorPasswordMismatch => 'Passwords do not match.';
+
+  @override
+  String get authErrorAccountExists =>
+      'An account with this mobile number or email already exists.';
+
+  @override
+  String get authErrorInvalidCredentials => 'Invalid mobile/email or password.';
+
+  @override
+  String homeGreeting(String name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get homeFarmerFallback => 'Farmer';
+
+  @override
+  String get homeLocalDbSynced =>
+      'Local database & cloud records are up to date.';
+
+  @override
+  String homeLocalDbPending(int count) {
+    return '$count local items waiting for Internet sync.';
+  }
+
+  @override
+  String get homeQuickActionsTitle => 'Quick Sections';
+
+  @override
+  String get homeActionScanTitle => 'Scan Leaf';
+
+  @override
+  String get homeActionScanSub => 'Camera or gallery AI';
+
+  @override
+  String get homeActionChatTitle => 'Agri-Chat';
+
+  @override
+  String get homeActionChatSub => 'Voice, text & leaf photo';
+
+  @override
+  String get homeActionReportsTitle => 'Saved Reports';
+
+  @override
+  String homeReportsCount(int count) {
+    return '$count saved scans';
+  }
+
+  @override
+  String get homeActionCalcTitle => 'Spray Calc';
+
+  @override
+  String get homeActionCalcSub => 'Guntha & Acre dosage';
+
+  @override
+  String get homeLatestScanTitle => 'Latest Leaf Scan';
+
+  @override
+  String get homeNoScansYet =>
+      'No scans yet. Scan a sugarcane leaf to inspect AI focus and get MPKV/VSI guidance.';
+
+  @override
+  String get homeDiseaseGuideTitle => 'Sugarcane Disease Guide (MPKV / VSI)';
+
+  @override
+  String get homeSelectDiseaseLabel => 'Select Disease / Class';
+
+  @override
+  String get profileTitle => 'Profile & Sync';
+
+  @override
+  String get profileDetailsTitle => 'Farmer Details';
+
+  @override
+  String get saveProfileButton => 'Save Profile Locally & Queue Sync';
+
+  @override
+  String get profileSavedMessage => 'Profile saved locally.';
+
+  @override
+  String get syncSectionTitle => 'Local-First Database Sync';
+
+  @override
+  String get syncNeverLabel => 'Not synced yet';
+
+  @override
+  String syncPendingSummary(int total, int chats, int reports) {
+    return '$total pending ($chats chats, $reports reports)';
+  }
+
+  @override
+  String syncLastTimeLabel(String time) {
+    return 'Last synced: $time';
+  }
+
+  @override
+  String get syncNowButton => 'Sync to Database Now';
+
+  @override
+  String get syncSuccessMessage =>
+      'All pending chats, reports, and profile synced to database.';
+
+  @override
+  String get syncAllUpToDate => 'All local records are already synced.';
+
+  @override
+  String get syncOfflineMessage =>
+      'No Internet access. Data remains safely saved locally.';
+
+  @override
+  String get syncNoEndpointMessage =>
+      'Saved locally. Add a Remote Database URL below to enable cloud sync.';
+
+  @override
+  String get syncFailedMessage =>
+      'Cloud sync failed. Data remains safely saved locally.';
+
+  @override
+  String get cloudAndAiConfigTitle => 'AI & Remote Database Settings';
+
+  @override
+  String get remoteDbProviderLabel => 'Database Backend Type';
+
+  @override
+  String get remoteProviderAuto => 'Auto-detect from URL';
+
+  @override
+  String get remoteProviderCustom => 'Custom REST API';
+
+  @override
+  String get remoteDbUrlLabel => 'Remote Database Endpoint URL';
+
+  @override
+  String get remoteDbKeyLabel => 'Database API Key / Auth Token';
+
+  @override
+  String get remoteDbHelp =>
+      'Chats, scans, and user records are always saved in local SQLite first and automatically pushed to Firebase RTDB, Supabase REST, or your custom REST API when Internet access is available.';
+
+  @override
+  String get saveCloudConfigButton => 'Save Settings & Sync';
+
+  @override
+  String get cloudSettingsSavedMessage => 'Settings saved.';
+
+  @override
+  String get logoutLabel => 'Logout';
+
+  @override
+  String get logoutConfirmMessage =>
+      'Sign out of this account? Your locally saved scans and chats will remain safely on this device.';
+
+  @override
+  String get chatAttachPhotoTooltip => 'Scan or add leaf photo';
+
+  @override
+  String get chatScanCameraOption => 'Scan Leaf with Camera';
+
+  @override
+  String get chatAddGalleryOption => 'Add Leaf Photo from Gallery';
+
+  @override
+  String get chatAttachSavedReportOption => 'Attach Saved Report Context';
+
+  @override
+  String get chatAnalyzePhotoPrompt =>
+      'Analyze this sugarcane leaf photo and suggest MPKV/VSI actions.';
+
+  @override
+  String get chatPhotoError => 'Could not process photo';
+
+  @override
+  String get chatStatusSynced => 'Synced to DB';
+
+  @override
+  String get chatStatusSavedLocally => 'Saved locally';
+
+  @override
+  String get chatEmptySubtitle =>
+      'Ask any sugarcane farming or disease question by text, voice, or leaf photo.';
+
+  @override
+  String get chatSuggestedQuestionsTitle => 'Suggested questions';
+
+  @override
+  String get chatSenderYou => 'You';
+
+  @override
+  String get chatSenderAgent => 'Agri-Doctor';
+
+  @override
+  String get farmerLandDetailsTitle => 'Farmer & Land Details';
+
+  @override
+  String get landVarietyLabel => 'Primary Sugarcane Variety';
+
+  @override
+  String get landSoilLabel => 'Soil Type';
+
+  @override
+  String get landIrrigationLabel => 'Irrigation';
+
+  @override
+  String get landPlantingStageLabel => 'Planting Stage';
+
+  @override
+  String get dataStorageTitle => 'Your Data & Storage';
+
+  @override
+  String get dataStorageDescription =>
+      'Your farmer profile, land details, leaf scan photos, reports, and Agri-Chat history are saved locally on your phone first so everything works offline, and automatically synced to the cloud database when Internet connectivity is available.';
+
+  @override
+  String get dataPendingLabel => 'Pending Sync';
+
+  @override
+  String get syncSavedLocallyOnlyMessage =>
+      'Saved locally on device. Cloud sync is managed by your administrator.';
+
+  @override
+  String reportsStorageSummary(int total, int synced, int localOnly) {
+    return '$total saved locally • $synced synced • $localOnly awaiting sync';
+  }
 }

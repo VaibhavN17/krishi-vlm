@@ -31,6 +31,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get continueLabel => 'आगे बढ़ें';
 
   @override
+  String get tabHome => 'होम';
+
+  @override
   String get tabScan => 'स्कैन';
 
   @override
@@ -38,6 +41,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tabChat => 'कृषि-चैट';
+
+  @override
+  String get tabProfile => 'प्रोफ़ाइल';
 
   @override
   String get scanGuideBanner =>
@@ -372,4 +378,289 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get classYellow => 'पीली पत्ती रोग (Yellow Leaf)';
+
+  @override
+  String get authLoginTitle => 'किसान लॉगिन';
+
+  @override
+  String get authRegisterTitle => 'नया किसान खाता बनाएं';
+
+  @override
+  String get authSubtitle =>
+      'ऑफ़लाइन-फ़र्स्ट खाता • इंटरनेट होने पर स्कैन व चैट अपने-आप सिंक होंगे';
+
+  @override
+  String get authLoginTab => 'लॉगिन';
+
+  @override
+  String get authRegisterTab => 'रजिस्टर';
+
+  @override
+  String get authFullNameLabel => 'पूरा नाम';
+
+  @override
+  String get authIdentifierLabel => 'मोबाइल नंबर या ईमेल';
+
+  @override
+  String get authIdentifierHint => 'जैसे 9876543210 या name@example.com';
+
+  @override
+  String get authVillageLabel => 'गाँव / तहसील';
+
+  @override
+  String get authFarmAcresLabel => 'एकड़';
+
+  @override
+  String get authPasswordLabel => 'पासवर्ड';
+
+  @override
+  String get authConfirmPasswordLabel => 'पासवर्ड की पुष्टि करें';
+
+  @override
+  String get authLoginAction => 'लॉगिन करें';
+
+  @override
+  String get authRegisterAction => 'रजिस्टर करें व आगे बढ़ें';
+
+  @override
+  String get authOfflineNote =>
+      '100% ऑफ़लाइन भी काम करता है। आपकी प्रोफ़ाइल, स्कैन व चैट पहले फ़ोन में सेव होते हैं और इंटरनेट मिलने पर डेटाबेस में सिंक होते हैं।';
+
+  @override
+  String get authErrorInvalidName =>
+      'कृपया कम से कम 2 अक्षरों का पूरा नाम लिखें।';
+
+  @override
+  String get authErrorInvalidIdentifier =>
+      'कृपया सही मोबाइल नंबर या ईमेल लिखें।';
+
+  @override
+  String get authErrorWeakPassword =>
+      'पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।';
+
+  @override
+  String get authErrorPasswordMismatch => 'दोनों पासवर्ड एक जैसे नहीं हैं।';
+
+  @override
+  String get authErrorAccountExists =>
+      'इस मोबाइल नंबर या ईमेल से खाता पहले से बना है।';
+
+  @override
+  String get authErrorInvalidCredentials => 'मोबाइल/ईमेल या पासवर्ड गलत है।';
+
+  @override
+  String homeGreeting(String name) {
+    return 'नमस्ते, $name';
+  }
+
+  @override
+  String get homeFarmerFallback => 'किसान';
+
+  @override
+  String get homeLocalDbSynced =>
+      'स्थानीय डेटाबेस और क्लाउड रिकॉर्ड अप-टू-डेट हैं।';
+
+  @override
+  String homeLocalDbPending(int count) {
+    return '$count स्थानीय आइटम इंटरनेट सिंक की प्रतीक्षा में हैं।';
+  }
+
+  @override
+  String get homeQuickActionsTitle => 'त्वरित अनुभाग';
+
+  @override
+  String get homeActionScanTitle => 'पत्ती स्कैन';
+
+  @override
+  String get homeActionScanSub => 'कैमरा या गैलरी AI जांच';
+
+  @override
+  String get homeActionChatTitle => 'कृषि-चैट';
+
+  @override
+  String get homeActionChatSub => 'आवाज़, टेक्स्ट और पत्ती फ़ोटो';
+
+  @override
+  String get homeActionReportsTitle => 'सहेजी रिपोर्ट्स';
+
+  @override
+  String homeReportsCount(int count) {
+    return '$count सहेजे गए स्कैन';
+  }
+
+  @override
+  String get homeActionCalcTitle => 'मात्रा कैलकुलेटर';
+
+  @override
+  String get homeActionCalcSub => 'गुंठा व एकड़ छिड़काव';
+
+  @override
+  String get homeLatestScanTitle => 'नवीनतम पत्ती जांच';
+
+  @override
+  String get homeNoScansYet =>
+      'अभी कोई स्कैन नहीं है। पत्ती स्कैन करें और MPKV/VSI सलाह पाएं।';
+
+  @override
+  String get homeDiseaseGuideTitle => 'गन्ना रोग मार्गदर्शिका (MPKV / VSI)';
+
+  @override
+  String get homeSelectDiseaseLabel => 'रोग / वर्ग चुनें';
+
+  @override
+  String get profileTitle => 'प्रोफ़ाइल और सिंक';
+
+  @override
+  String get profileDetailsTitle => 'किसान विवरण';
+
+  @override
+  String get saveProfileButton => 'प्रोफ़ाइल स्थानीय सेव व सिंक करें';
+
+  @override
+  String get profileSavedMessage => 'प्रोफ़ाइल स्थानीय रूप से सहेजी गई।';
+
+  @override
+  String get syncSectionTitle => 'लोकल-फ़र्स्ट डेटाबेस सिंक';
+
+  @override
+  String get syncNeverLabel => 'अभी तक सिंक नहीं हुआ';
+
+  @override
+  String syncPendingSummary(int total, int chats, int reports) {
+    return '$total लंबित ($chats चैट, $reports रिपोर्ट)';
+  }
+
+  @override
+  String syncLastTimeLabel(String time) {
+    return 'अंतिम सिंक: $time';
+  }
+
+  @override
+  String get syncNowButton => 'अभी डेटाबेस में सिंक करें';
+
+  @override
+  String get syncSuccessMessage =>
+      'सभी लंबित चैट, रिपोर्ट और प्रोफ़ाइल डेटाबेस में सिंक हो गए।';
+
+  @override
+  String get syncAllUpToDate => 'सभी स्थानीय रिकॉर्ड पहले से सिंक हैं।';
+
+  @override
+  String get syncOfflineMessage =>
+      'इंटरनेट उपलब्ध नहीं है। डेटा फ़ोन में सुरक्षित है।';
+
+  @override
+  String get syncNoEndpointMessage =>
+      'स्थानीय रूप से सहेजा गया। क्लाउड सिंक के लिए नीचे Remote Database URL जोड़ें।';
+
+  @override
+  String get syncFailedMessage =>
+      'क्लाउड सिंक विफल रहा। डेटा फ़ोन में सुरक्षित है।';
+
+  @override
+  String get cloudAndAiConfigTitle => 'AI व रिमोट डेटाबेस सेटिंग्स';
+
+  @override
+  String get remoteDbProviderLabel => 'डेटाबेस बैकएंड प्रकार';
+
+  @override
+  String get remoteProviderAuto => 'URL से अपने-आप पहचानें';
+
+  @override
+  String get remoteProviderCustom => 'कस्टम REST API';
+
+  @override
+  String get remoteDbUrlLabel => 'रिमोट डेटाबेस एंडपॉइंट URL';
+
+  @override
+  String get remoteDbKeyLabel => 'डेटाबेस API कुंजी / टोकन';
+
+  @override
+  String get remoteDbHelp =>
+      'चैट, स्कैन और उपयोगकर्ता विवरण पहले स्थानीय SQLite में सहेजे जाते हैं और इंटरनेट उपलब्ध होने पर अपने-आप Firebase RTDB, Supabase REST या कस्टम REST डेटाबेस में सिंक हो जाते हैं।';
+
+  @override
+  String get saveCloudConfigButton => 'सेटिंग्स सहेजें व सिंक करें';
+
+  @override
+  String get cloudSettingsSavedMessage => 'सेटिंग्स सहेजी गईं।';
+
+  @override
+  String get logoutLabel => 'लॉगआउट';
+
+  @override
+  String get logoutConfirmMessage =>
+      'क्या आप लॉगआउट करना चाहते हैं? आपके स्थानीय स्कैन व चैट फ़ोन में सुरक्षित रहेंगे।';
+
+  @override
+  String get chatAttachPhotoTooltip => 'पत्ती स्कैन करें या फ़ोटो जोड़ें';
+
+  @override
+  String get chatScanCameraOption => 'कैमरे से पत्ती स्कैन करें';
+
+  @override
+  String get chatAddGalleryOption => 'गैलरी से पत्ती फ़ोटो जोड़ें';
+
+  @override
+  String get chatAttachSavedReportOption => 'सहेजी गई रिपोर्ट जोड़ें';
+
+  @override
+  String get chatAnalyzePhotoPrompt =>
+      'इस गन्ने की पत्ती की फ़ोटो की जांच करें और MPKV/VSI उपाय बताएं।';
+
+  @override
+  String get chatPhotoError => 'फ़ोटो प्रोसेस नहीं हो सकी';
+
+  @override
+  String get chatStatusSynced => 'डेटाबेस में सिंक';
+
+  @override
+  String get chatStatusSavedLocally => 'स्थानीय सेव';
+
+  @override
+  String get chatEmptySubtitle =>
+      'लिखकर, बोलकर या पत्ती की फ़ोटो जोड़कर गन्ने की खेती या रोग से जुड़ा कोई भी प्रश्न पूछें।';
+
+  @override
+  String get chatSuggestedQuestionsTitle => 'सुझाए गए प्रश्न';
+
+  @override
+  String get chatSenderYou => 'आप';
+
+  @override
+  String get chatSenderAgent => 'कृषि-डॉक्टर';
+
+  @override
+  String get farmerLandDetailsTitle => 'किसान और भूमि विवरण';
+
+  @override
+  String get landVarietyLabel => 'मुख्य गन्ना किस्म';
+
+  @override
+  String get landSoilLabel => 'मिट्टी का प्रकार';
+
+  @override
+  String get landIrrigationLabel => 'सिंचाई';
+
+  @override
+  String get landPlantingStageLabel => 'बुवाई / फसल चरण';
+
+  @override
+  String get dataStorageTitle => 'आपका डेटा और संग्रहण';
+
+  @override
+  String get dataStorageDescription =>
+      'आपका किसान प्रोफ़ाइल, भूमि विवरण, पत्ती फ़ोटो, जांच रिपोर्ट और कृषि-चैट इतिहास पहले आपके फ़ोन में सुरक्षित रूप से सहेजा जाता है ताकि यह ऑफ़लाइन भी चले, और इंटरनेट उपलब्ध होने पर अपने-आप क्लाउड डेटाबेस में सिंक हो जाता है।';
+
+  @override
+  String get dataPendingLabel => 'सिंक लंबित';
+
+  @override
+  String get syncSavedLocallyOnlyMessage =>
+      'डेटा फ़ोन में सुरक्षित सहेजा गया है। क्लाउड डेटाबेस सिंक एडमिन द्वारा प्रबंधित है।';
+
+  @override
+  String reportsStorageSummary(int total, int synced, int localOnly) {
+    return '$total फ़ोन में सहेजे गए • $synced सिंक • $localOnly सिंक प्रतीक्षारत';
+  }
 }

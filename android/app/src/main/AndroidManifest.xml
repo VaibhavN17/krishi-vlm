@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.INTERNET"/>
 
     <application
-        android:label="sugarcane_model_bundle"
+        android:label="Sugarcane Leaf Doctor"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

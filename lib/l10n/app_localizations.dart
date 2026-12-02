@@ -142,6 +142,12 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get continueLabel;
 
+  /// No description provided for @tabHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get tabHome;
+
   /// No description provided for @tabScan.
   ///
   /// In en, this message translates to:
@@ -159,6 +165,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Agri-Chat'**
   String get tabChat;
+
+  /// No description provided for @tabProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get tabProfile;
 
   /// No description provided for @scanGuideBanner.
   ///
@@ -765,6 +777,516 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yellow Leaf Disease'**
   String get classYellow;
+
+  /// No description provided for @authLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer Sign In'**
+  String get authLoginTitle;
+
+  /// No description provided for @authRegisterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Farmer Account'**
+  String get authRegisterTitle;
+
+  /// No description provided for @authSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline-first account • Scans & chats sync automatically when online'**
+  String get authSubtitle;
+
+  /// No description provided for @authLoginTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Login'**
+  String get authLoginTab;
+
+  /// No description provided for @authRegisterTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get authRegisterTab;
+
+  /// No description provided for @authFullNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get authFullNameLabel;
+
+  /// No description provided for @authIdentifierLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile Number or Email'**
+  String get authIdentifierLabel;
+
+  /// No description provided for @authIdentifierHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 9876543210 or name@example.com'**
+  String get authIdentifierHint;
+
+  /// No description provided for @authVillageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Village / Taluka'**
+  String get authVillageLabel;
+
+  /// No description provided for @authFarmAcresLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Acres'**
+  String get authFarmAcresLabel;
+
+  /// No description provided for @authPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPasswordLabel;
+
+  /// No description provided for @authConfirmPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Password'**
+  String get authConfirmPasswordLabel;
+
+  /// No description provided for @authLoginAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get authLoginAction;
+
+  /// No description provided for @authRegisterAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Register & Continue'**
+  String get authRegisterAction;
+
+  /// No description provided for @authOfflineNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Works 100% offline. Your profile, scans, and chats are stored locally first and synced to the database when Internet is available.'**
+  String get authOfflineNote;
+
+  /// No description provided for @authErrorInvalidName.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your full name (at least 2 characters).'**
+  String get authErrorInvalidName;
+
+  /// No description provided for @authErrorInvalidIdentifier.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid mobile number or email.'**
+  String get authErrorInvalidIdentifier;
+
+  /// No description provided for @authErrorWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 6 characters.'**
+  String get authErrorWeakPassword;
+
+  /// No description provided for @authErrorPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get authErrorPasswordMismatch;
+
+  /// No description provided for @authErrorAccountExists.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this mobile number or email already exists.'**
+  String get authErrorAccountExists;
+
+  /// No description provided for @authErrorInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid mobile/email or password.'**
+  String get authErrorInvalidCredentials;
+
+  /// No description provided for @homeGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String homeGreeting(String name);
+
+  /// No description provided for @homeFarmerFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer'**
+  String get homeFarmerFallback;
+
+  /// No description provided for @homeLocalDbSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Local database & cloud records are up to date.'**
+  String get homeLocalDbSynced;
+
+  /// No description provided for @homeLocalDbPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} local items waiting for Internet sync.'**
+  String homeLocalDbPending(int count);
+
+  /// No description provided for @homeQuickActionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Sections'**
+  String get homeQuickActionsTitle;
+
+  /// No description provided for @homeActionScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Leaf'**
+  String get homeActionScanTitle;
+
+  /// No description provided for @homeActionScanSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera or gallery AI'**
+  String get homeActionScanSub;
+
+  /// No description provided for @homeActionChatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agri-Chat'**
+  String get homeActionChatTitle;
+
+  /// No description provided for @homeActionChatSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice, text & leaf photo'**
+  String get homeActionChatSub;
+
+  /// No description provided for @homeActionReportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved Reports'**
+  String get homeActionReportsTitle;
+
+  /// No description provided for @homeReportsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} saved scans'**
+  String homeReportsCount(int count);
+
+  /// No description provided for @homeActionCalcTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spray Calc'**
+  String get homeActionCalcTitle;
+
+  /// No description provided for @homeActionCalcSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Guntha & Acre dosage'**
+  String get homeActionCalcSub;
+
+  /// No description provided for @homeLatestScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest Leaf Scan'**
+  String get homeLatestScanTitle;
+
+  /// No description provided for @homeNoScansYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No scans yet. Scan a sugarcane leaf to inspect AI focus and get MPKV/VSI guidance.'**
+  String get homeNoScansYet;
+
+  /// No description provided for @homeDiseaseGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sugarcane Disease Guide (MPKV / VSI)'**
+  String get homeDiseaseGuideTitle;
+
+  /// No description provided for @homeSelectDiseaseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Disease / Class'**
+  String get homeSelectDiseaseLabel;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile & Sync'**
+  String get profileTitle;
+
+  /// No description provided for @profileDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer Details'**
+  String get profileDetailsTitle;
+
+  /// No description provided for @saveProfileButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Profile Locally & Queue Sync'**
+  String get saveProfileButton;
+
+  /// No description provided for @profileSavedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile saved locally.'**
+  String get profileSavedMessage;
+
+  /// No description provided for @syncSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local-First Database Sync'**
+  String get syncSectionTitle;
+
+  /// No description provided for @syncNeverLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get syncNeverLabel;
+
+  /// No description provided for @syncPendingSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} pending ({chats} chats, {reports} reports)'**
+  String syncPendingSummary(int total, int chats, int reports);
+
+  /// No description provided for @syncLastTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced: {time}'**
+  String syncLastTimeLabel(String time);
+
+  /// No description provided for @syncNowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync to Database Now'**
+  String get syncNowButton;
+
+  /// No description provided for @syncSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'All pending chats, reports, and profile synced to database.'**
+  String get syncSuccessMessage;
+
+  /// No description provided for @syncAllUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'All local records are already synced.'**
+  String get syncAllUpToDate;
+
+  /// No description provided for @syncOfflineMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No Internet access. Data remains safely saved locally.'**
+  String get syncOfflineMessage;
+
+  /// No description provided for @syncNoEndpointMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved locally. Add a Remote Database URL below to enable cloud sync.'**
+  String get syncNoEndpointMessage;
+
+  /// No description provided for @syncFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud sync failed. Data remains safely saved locally.'**
+  String get syncFailedMessage;
+
+  /// No description provided for @cloudAndAiConfigTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI & Remote Database Settings'**
+  String get cloudAndAiConfigTitle;
+
+  /// No description provided for @remoteDbProviderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Database Backend Type'**
+  String get remoteDbProviderLabel;
+
+  /// No description provided for @remoteProviderAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-detect from URL'**
+  String get remoteProviderAuto;
+
+  /// No description provided for @remoteProviderCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom REST API'**
+  String get remoteProviderCustom;
+
+  /// No description provided for @remoteDbUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote Database Endpoint URL'**
+  String get remoteDbUrlLabel;
+
+  /// No description provided for @remoteDbKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Database API Key / Auth Token'**
+  String get remoteDbKeyLabel;
+
+  /// No description provided for @remoteDbHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats, scans, and user records are always saved in local SQLite first and automatically pushed to Firebase RTDB, Supabase REST, or your custom REST API when Internet access is available.'**
+  String get remoteDbHelp;
+
+  /// No description provided for @saveCloudConfigButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Settings & Sync'**
+  String get saveCloudConfigButton;
+
+  /// No description provided for @cloudSettingsSavedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved.'**
+  String get cloudSettingsSavedMessage;
+
+  /// No description provided for @logoutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout'**
+  String get logoutLabel;
+
+  /// No description provided for @logoutConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of this account? Your locally saved scans and chats will remain safely on this device.'**
+  String get logoutConfirmMessage;
+
+  /// No description provided for @chatAttachPhotoTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan or add leaf photo'**
+  String get chatAttachPhotoTooltip;
+
+  /// No description provided for @chatScanCameraOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Leaf with Camera'**
+  String get chatScanCameraOption;
+
+  /// No description provided for @chatAddGalleryOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Leaf Photo from Gallery'**
+  String get chatAddGalleryOption;
+
+  /// No description provided for @chatAttachSavedReportOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach Saved Report Context'**
+  String get chatAttachSavedReportOption;
+
+  /// No description provided for @chatAnalyzePhotoPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze this sugarcane leaf photo and suggest MPKV/VSI actions.'**
+  String get chatAnalyzePhotoPrompt;
+
+  /// No description provided for @chatPhotoError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not process photo'**
+  String get chatPhotoError;
+
+  /// No description provided for @chatStatusSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced to DB'**
+  String get chatStatusSynced;
+
+  /// No description provided for @chatStatusSavedLocally.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved locally'**
+  String get chatStatusSavedLocally;
+
+  /// No description provided for @chatEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask any sugarcane farming or disease question by text, voice, or leaf photo.'**
+  String get chatEmptySubtitle;
+
+  /// No description provided for @chatSuggestedQuestionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested questions'**
+  String get chatSuggestedQuestionsTitle;
+
+  /// No description provided for @chatSenderYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get chatSenderYou;
+
+  /// No description provided for @chatSenderAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Agri-Doctor'**
+  String get chatSenderAgent;
+
+  /// No description provided for @farmerLandDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer & Land Details'**
+  String get farmerLandDetailsTitle;
+
+  /// No description provided for @landVarietyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary Sugarcane Variety'**
+  String get landVarietyLabel;
+
+  /// No description provided for @landSoilLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil Type'**
+  String get landSoilLabel;
+
+  /// No description provided for @landIrrigationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Irrigation'**
+  String get landIrrigationLabel;
+
+  /// No description provided for @landPlantingStageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Planting Stage'**
+  String get landPlantingStageLabel;
+
+  /// No description provided for @dataStorageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Data & Storage'**
+  String get dataStorageTitle;
+
+  /// No description provided for @dataStorageDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your farmer profile, land details, leaf scan photos, reports, and Agri-Chat history are saved locally on your phone first so everything works offline, and automatically synced to the cloud database when Internet connectivity is available.'**
+  String get dataStorageDescription;
+
+  /// No description provided for @dataPendingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Sync'**
+  String get dataPendingLabel;
+
+  /// No description provided for @syncSavedLocallyOnlyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved locally on device. Cloud sync is managed by your administrator.'**
+  String get syncSavedLocallyOnlyMessage;
+
+  /// No description provided for @reportsStorageSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} saved locally • {synced} synced • {localOnly} awaiting sync'**
+  String reportsStorageSummary(int total, int synced, int localOnly);
 }
 
 class _AppLocalizationsDelegate

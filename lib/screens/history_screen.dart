@@ -4,9 +4,11 @@ import 'package:intl/intl.dart';
 import '../controllers/app_preferences_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../models/diagnosis_result.dart';
+import '../models/user_account.dart';
 import '../services/advisory_service.dart';
 import '../services/chat_service.dart';
 import '../services/classifier_service.dart';
+import '../services/remote_sync_service.dart';
 import '../services/storage_service.dart';
 import '../services/voice_service.dart';
 import '../theme/app_theme.dart';
@@ -21,6 +23,9 @@ class HistoryScreen extends StatefulWidget {
   final StorageService storageService;
   final ChatService chatService;
   final VoiceService voiceService;
+  final RemoteSyncService? syncService;
+  final UserAccount? farmerProfile;
+  final String? userId;
   final int refreshSignal;
   final ValueChanged<DiagnosisResult>? onAskAssistant;
 
@@ -32,6 +37,9 @@ class HistoryScreen extends StatefulWidget {
     required this.storageService,
     required this.chatService,
     required this.voiceService,
+    this.syncService,
+    this.farmerProfile,
+    this.userId,
     required this.refreshSignal,
     this.onAskAssistant,
   });
@@ -79,7 +87,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Future<void> _loadReports() async {
     final lang = widget.preferences.languageCode;
     await widget.advisoryService.ensureLoaded(languageCode: lang);
-    final items = await widget.storageService.loadHistory();
+    final items = await widget.storageService.loadHistory(
+      userId: widget.userId,
+    );
     if (!mounted) return;
     setState(() {
       _allReports = items;
@@ -172,6 +182,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       ),
       body: Column(
         children: [
+          _buildFarmerStorageSummaryCard(l10n, scheme),
           SizedBox(
             height: 52,
             child: ListView.separated(
@@ -219,6 +230,77 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               _buildReportCard(filtered[index], l10n),
                         ),
                       ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFarmerStorageSummaryCard(
+    AppLocalizations l10n,
+    ColorScheme scheme,
+  ) {
+    final user = widget.farmerProfile;
+    final syncedCount = _allReports.where((r) => r.isSynced).length;
+    final localOnlyCount = _allReports.length - syncedCount;
+
+    final landLine = user == null
+        ? ''
+        : [
+            user.fullName,
+            if (user.village.isNotEmpty) user.village,
+            '${user.farmAreaAcres.toStringAsFixed(1)} ${l10n.plotUnitAcre} (${user.farmAreaGuntha} ${l10n.plotUnitGuntha})',
+            if (user.caneVariety.isNotEmpty) user.caneVariety,
+          ].join(' • ');
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Theme.of(context).dividerColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (landLine.isNotEmpty) ...[
+            Row(
+              children: [
+                Icon(Icons.landscape_rounded, size: 16, color: scheme.primary),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    landLine,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: Theme.of(context).textTheme.bodyMedium?.color,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 5),
+          ],
+          Row(
+            children: [
+              Icon(
+                Icons.storage_rounded,
+                size: 15,
+                color: scheme.secondary,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  l10n.reportsStorageSummary(
+                    _allReports.length,
+                    syncedCount,
+                    localOnlyCount,
+                  ),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -379,9 +461,25 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      dateStr,
-                      style: Theme.of(context).textTheme.bodySmall,
+                    Row(
+                      children: [
+                        Icon(
+                          item.isSynced
+                              ? Icons.cloud_done_outlined
+                              : Icons.cloud_upload_outlined,
+                          size: 14,
+                          color: item.isSynced
+                              ? scheme.primary
+                              : Theme.of(context).hintColor,
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            dateStr,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

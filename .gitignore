@@ -1,4 +1,7 @@
 # Miscellaneous
+desktop.ini
+*-debug.apk
+*-debug.apk.sha256
 *.class
 *.log
 *.pyc
